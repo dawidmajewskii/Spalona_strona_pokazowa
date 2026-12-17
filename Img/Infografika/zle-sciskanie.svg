@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Łowisko Spalona — infografika, BŁĘDNY CHWYT: dłoń zaciśnięta na brzuchu ryby. Plik samodzielny, bez tekstu i skryptów. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+  <defs>
+    <!-- karp: złoto-brązowy gradient od grzbietu do jasnego brzucha -->
+    <linearGradient id="karp-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="132">
+      <stop offset="0" stop-color="#94662f"/><stop offset=".36" stop-color="#cf9b52"/>
+      <stop offset=".7" stop-color="#e6c283"/><stop offset="1" stop-color="#f3e0b6"/>
+    </linearGradient>
+    <!-- płetwy za tułowiem: ogonowa, grzbietowa, brzuszna, odbytowa -->
+    <g id="karp-tyl" fill="#b57e40" stroke="#0b1f31" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M266 56c18-12 38-32 70-56-2 26-10 50-24 72 14 22 24 46 28 74-34-18-56-38-74-58Z"/>
+      <path d="M106 16l14-40c14 3 28 11 42 16 30 10 60 26 86 44l-6 12Z"/>
+      <path d="M136 128c12 10 22 22 30 34-16-2-30-14-38-30Z"/>
+      <path d="M226 108c8 12 16 22 26 30 2-14 4-26 6-40Z"/>
+    </g>
+    <!-- tułów: gradient, łuski przycięte do obrysu, kropkowana linia boczna -->
+    <g id="karp-tulow">
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="url(#karp-gradient)"/>
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="none" stroke="#0b1f31" stroke-width="4.4" stroke-linejoin="round"/>
+    </g>
+    <!-- głowa: pokrywa skrzelowa, oko, pysk i wąsiki -->
+    <g id="karp-glowa" fill="none" stroke="#0b1f31" stroke-linecap="round">
+      <path d="M2 74c6-16 26-38 54-50l4-1c18 23 20 71-2 97-14-4-30-12-44-28C8 86 4 80 2 74Z" fill="url(#karp-gradient)" stroke="none"/>
+      <path d="M60 23c18 23 20 71-2 97" stroke-width="4.4"/>
+      <circle cx="30" cy="52" r="8" fill="#f0d6a0" stroke-width="3.5200000000000005"/>
+      <circle cx="30" cy="52" r="5" fill="#0b1f31" stroke="none"/>
+      <path d="M2 74c1 5 6 9 13 9" stroke-width="4.4"/>
+    </g>
+    <!-- płetwa piersiowa (po stronie aparatu, na wierzchu) -->
+    <g id="karp-piersiowa">
+      <path d="M64 108c16 6 32 18 42 36-16 0-32-10-46-26Z" fill="#c08847" stroke="#0b1f31" stroke-width="4.4" stroke-linejoin="round"/>
+    </g>
+    <g id="karp"><use href="#karp-tyl"/><use href="#karp-tulow"/><use href="#karp-glowa"/><use href="#karp-piersiowa"/></g>
+    <!-- koralowe kreskowanie strefy urazu -->
+    <pattern id="kreski" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="#e8765e" fill-opacity=".35"/>
+      <path d="M1.2 0v5" stroke="#ff9f86" stroke-width="2"/>
+    </pattern>
+    <clipPath id="obrys-brzucha"><path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z"/></clipPath>
+  </defs>
+  <g transform="translate(8 22) scale(.44)">
+    <use href="#karp"/>
+    <!-- miażdżony brzuch: kreskowany pas wzdłuż brzucha po obu stronach dłoni -->
+    <path d="M66 100C116 114 168 112 204 97 220 90 232 85 246 79L252 136 66 146Z" fill="url(#kreski)" clip-path="url(#obrys-brzucha)"/>
+    <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="none" stroke="#0b1f31" stroke-width="4.4" stroke-linejoin="round"/>
+  </g>
+  <!-- dłoń od spodu zaciśnięta na brzuchu: palce głęboko na boku ryby, kciuk z przodu -->
+  <g stroke="#0b1f31" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M66 126l2-28h24l2 28Z" fill="#3a6e97"/>
+    <path d="M62 86c-2 8 0 14 6 16h24c6-2 8-8 6-16Z" fill="#d8b488"/>
+    <g fill="#efd6b4">
+      <rect x="61" y="62" width="10" height="30" rx="5"/>
+      <rect x="71" y="58" width="10" height="34" rx="5"/>
+      <rect x="81" y="59" width="10" height="33" rx="5"/>
+      <rect x="91" y="64" width="9" height="28" rx="4.5"/>
+    </g>
+    <path d="M60 90c-6-4-9-10-8-15 1-3 5-3 7 0l5 9" fill="#efd6b4"/>
+  </g>
+  <!-- nacisk: strzałki z obu stron wprost na brzuch -->
+  <path d="M30 80h14m-6-6 6 6-6 6M130 80h-14m6-6-6 6 6 6" fill="none" stroke="#e8765e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 104l-5 5M104 104l5 5" stroke="#e8765e" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

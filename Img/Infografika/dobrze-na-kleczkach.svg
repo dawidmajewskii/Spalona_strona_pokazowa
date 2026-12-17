@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Łowisko Spalona — infografika: wędkarz NA KLĘCZKACH trzyma karpia nisko nad matą. Plik samodzielny, bez tekstu i skryptów. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <clipPath id="kolo"><circle cx="60" cy="60" r="56.5"/></clipPath>
+    <linearGradient id="mini-karp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8743a"/><stop offset=".5" stop-color="#dcad63"/><stop offset="1" stop-color="#f3e0b6"/>
+    </linearGradient>
+  </defs>
+  <!-- tło: granatowy krążek z szałwiową obwódką -->
+  <circle cx="60" cy="60" r="57" fill="#0e2638"/>
+  <g clip-path="url(#kolo)">
+    <!-- ziemia -->
+    <path d="M0 97h120v30H0Z" fill="#163a57"/>
+    <path d="M0 97h120" stroke="#f3e3c6" stroke-opacity=".35" stroke-width="1.5"/>
+    <!-- mata pod rybą (w kole — prawy koniec nie wystaje za obwódkę) -->
+    <path d="M58 93.5c0-2 1.6-3.5 3.5-3.5h48c2 0 3.5 1.5 3.5 3.5V97H58Z" fill="#5b8360" stroke="#0b1f31" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <!-- wędkarz klęczy na obu kolanach: łydki płasko na ziemi, uda pionowo, tułów lekko do przodu -->
+  <path d="M20 93.5H44" fill="none" stroke="#0b1f31" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 93.5H44" fill="none" stroke="#2c618c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 93 45.5 69" fill="none" stroke="#0b1f31" stroke-width="13.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 93 45.5 69" fill="none" stroke="#2c618c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- ramię dalsze: w dół za rybą, dłoń pod tylną częścią ciała (rysowane przed tułowiem) -->
+  <path d="M53 48 65 63 91 78" fill="none" stroke="#0b1f31" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 48 65 63 91 78" fill="none" stroke="#2f628b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 70 52.5 45" fill="none" stroke="#0b1f31" stroke-width="17.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 70 52.5 45" fill="none" stroke="#3a6e97" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="58" cy="31" r="8.2" fill="#efd6b4" stroke="#0b1f31" stroke-width="1.8"/>
+  <path d="M49.8 30.2c.4-5 3.8-8.2 8.2-8.2s7.8 3.2 8.2 8.2c-2.9-1.7-5.4-2.4-8.2-2.4s-5.3.7-8.2 2.4Z" fill="#0b1f31"/>
+  <!-- ramię bliższe: łokieć przy tułowiu, przedramię pod głową ryby, dłoń tuż za płetwami piersiowymi -->
+  <path d="M53 50 56 69 73 79" fill="none" stroke="#0b1f31" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 50 56 69 73 79" fill="none" stroke="#3a6e97" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- dłonie od spodu: górna połowa chowa się za brzuchem ryby, więc widać, że ryba LEŻY w dłoniach -->
+  <ellipse cx="76" cy="79.4" rx="6.2" ry="3.9" fill="#efd6b4" stroke="#0b1f31" stroke-width="1.7"/>
+  <ellipse cx="93" cy="78.9" rx="6.2" ry="3.9" fill="#efd6b4" stroke="#0b1f31" stroke-width="1.7"/>
+  <!-- karp poziomo, tuż nad matą, głową do wędkarza — ogon daleko od rąk -->
+  <g transform="translate(108 57) scale(-.88 .88)" stroke="#0b1f31" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M9 11C6 8 3 4-1 1c0 5 1 10 3 14-2 4-3 8-3 13 4-3 7-7 10-10Z" fill="#b57e40"/>
+    <path d="M22 3l4-7c7 1 13 4 17 8l-2 3Z" fill="#b57e40"/>
+    <path d="M8 12c7-6 16-9 25-9 9 0 15 4 19 11-3 6-10 10-19 11-10 1-19-3-25-8Z" fill="url(#mini-karp)"/>
+    <path d="M42 6c-3 5-3 11 0 16" fill="none" stroke-width="1.5"/>
+    <circle cx="46.5" cy="11" r="1.6" fill="#0b1f31" stroke="none"/>
+  </g>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="#6fae7d" stroke-width="3"/>
+</svg>

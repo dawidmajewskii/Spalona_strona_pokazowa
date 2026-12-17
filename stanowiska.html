@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- EDYCJA: liczby w description, og:description i twitter:description (niżej) są wpisane na stałe
+       i opisują listę wbudowaną z data.js — roboty i podglądy linków nie uruchamiają JS, więc
+       stanowiska.js ich nie poprawia. Po trwałej zmianie listy w panelu popraw ręcznie wszystkie trzy. -->
+  <meta name="description" content="17 stanowisk karpiowych w czterech strefach — zachodni brzeg, cypel, prawy brzeg i wyspa. Zdjęcia, mapa głębokości i twardości dna. Rezerwuj online." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#0b1f31" />
+  <!-- Adres witryny — patrz komentarz w index.html. Podmieniasz domenę: zamień wszędzie. -->
+  <link rel="canonical" href="https://lowisko.spalona.eu/stanowiska.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Łowisko Spalona — Strefa Ciszy" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:url" content="https://lowisko.spalona.eu/stanowiska.html" />
+  <meta property="og:title" content="Stanowiska — Łowisko Spalona" />
+  <meta property="og:description" content="17 stanowisk w czterech strefach — zdjęcia, mapa łowiska, głębokości i twardość dna." />
+  <meta property="og:image" content="https://lowisko.spalona.eu/Img/Spalona_z_lotu_ptaka.jpeg" />
+  <meta property="og:image:width" content="1599" />
+  <meta property="og:image:height" content="1065" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Łowisko Spalona z lotu ptaka" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stanowiska — Łowisko Spalona" />
+  <meta name="twitter:description" content="17 stanowisk w czterech strefach — zdjęcia, mapa łowiska, głębokości i twardość dna." />
+  <meta name="twitter:image" content="https://lowisko.spalona.eu/Img/Spalona_z_lotu_ptaka.jpeg" />
+  <!-- Zdjęcie slajdu 1 karuzeli hero to element LCP — tak jak na stronie głównej.
+       Ten sam WebP co tło w styles.css i plakat filmu niżej — jeden adres, jedno pobranie.
+       og:image i twitter:image celowo zostają na JPEG (najpewniejszy format dla podglądów linków). -->
+  <link rel="preload" as="image" href="Img/Spalona_z_lotu_ptaka.webp" type="image/webp" fetchpriority="high" />
+  <!-- Oba kroje z własnego serwera (Fonts/), bez Google Fonts: tekst (Inter) i nagłówki
+       („Spalona Serif" to przycięta Lora). Preload Intera oraz prostej odmiany i kursywy
+       Lory (akcent w h1) — patrz komentarz w index.html. -->
+  <link rel="preload" href="Fonts/spalona-serif-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="Fonts/spalona-serif-italic-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="Fonts/inter-v4-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261206" />
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <link rel="icon" type="image/png" sizes="48x48" href="Img/favicon-48.png" />
+  <link rel="apple-touch-icon" href="Img/apple-touch-icon.png" />
+  <title>Stanowiska — Łowisko Spalona | 17 miejsc, 4 strefy</title>
+  <!-- UWAGA: lista JSON-LD jest wpisana ręcznie i opisuje listę wbudowaną (dla robotów bez JS) — po zmianie
+       SPAL_STATION_LIST w data.js (kod, strefa, liczba osób, slug, pierwsze zdjęcie) popraw ją tutaj razem
+       z numberOfItems. Gdy lista z panelu jest inna, stanowiska.js podmienia ten blok w stronie (#stLd). -->
+  <script type="application/ld+json" id="stLd">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": "https://lowisko.spalona.eu/stanowiska.html#stanowiska",
+    "name": "Stanowiska wędkarskie — Łowisko Spalona",
+    "numberOfItems": 17,
+    "itemListOrder": "https://schema.org/ItemListOrderAscending",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 1",
+          "description": "Stanowisko 1 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-1/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_002st1.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 2",
+          "description": "Stanowisko 2 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-2/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_010st2.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 3",
+          "description": "Stanowisko 3 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-3/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_021st3.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 4",
+          "description": "Stanowisko 4 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-4/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_031st4.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 5",
+          "description": "Stanowisko 5 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-5/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_036st5.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 6",
+          "description": "Stanowisko 6 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-6/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_044st6.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 7",
+          "description": "Stanowisko 7 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-7/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_049st7.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 8",
+          "description": "Stanowisko 8 w strefie „Zachodni brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-8/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_058st8.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 9,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 8a",
+          "description": "Stanowisko 8a w strefie „Strefa Feeder/Cypel” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-8a/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/8a.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 10,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 9",
+          "description": "Stanowisko 9 w strefie „Strefa Feeder/Cypel” — dwuosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-9/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_103st9.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 11,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 9a",
+          "description": "Stanowisko 9a w strefie „Strefa Feeder/Cypel” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-9a/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_099st9a.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 12,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 9b",
+          "description": "Stanowisko 9b w strefie „Strefa Feeder/Cypel” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-9b/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_093st9b.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 13,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 9c",
+          "description": "Stanowisko 9c w strefie „Strefa Feeder/Cypel” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-9c/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_090st9c.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 14,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 10",
+          "description": "Stanowisko 10 w strefie „Prawy brzeg” — jednoosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-10/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_111st10.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 15,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 10a",
+          "description": "Stanowisko 10a w strefie „Prawy brzeg” — dwuosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-10a/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_105st10a.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 16,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko 11",
+          "description": "Stanowisko 11 w strefie „Prawy brzeg” — dwuosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-11/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_116st11.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 17,
+        "item": {
+          "@type": "Place",
+          "name": "Stanowisko Pod Wyspą",
+          "description": "Stanowisko Pod Wyspą w strefie „Wyspa” — dwuosobowe.",
+          "url": "https://rezerwacje.lowisko.spalona.eu/stanowisko-wyspa/",
+          "image": "https://lowisko.spalona.eu/Img/Stanowiska/lowiskoSpalona_134stwyspa.webp",
+          "containedInPlace": {
+            "@id": "https://lowisko.spalona.eu/#lowisko"
+          }
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
+
+  <!-- ===================== NAWIGACJA ===================== -->
+  <!-- UWAGA: nagłówek z menu jest powielony w index, galeria, stanowiska i regulamin.html — zmianę powtórz w każdym.
+       Na podstronach kotwice mają przedrostek index.html; link bieżącej strony ma is-current i aria-current.
+       Id nav, navLinks i navToggle czyta skrypt strony (menu mobilne, tło paska po przewinięciu). -->
+  <header class="nav" id="nav">
+    <div class="wrap nav__inner">
+      <a href="index.html#top" class="brand" aria-label="Łowisko Spalona — strona główna">
+        <img src="Img/LogoSpalona-92.webp" srcset="Img/LogoSpalona-92.webp 2x, Img/LogoSpalona-156.webp 3x" width="46" height="46" alt="Logo Łowisko Spalona" class="brand__logo" />
+        <span class="brand__text">
+          <strong>Łowisko&nbsp;Spalona</strong>
+        </span>
+      </a>
+      <!-- Przycisk menu PRZED listą linków: Tab z otwartego menu prowadzi do jego pozycji,
+           a nie do strony schowanej pod panelem. Na komputerze przycisk jest ukryty. -->
+      <button class="nav__toggle" id="navToggle" aria-controls="navLinks" aria-label="Otwórz menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <!-- „Aktualności” startują z [hidden]; odkrywa je SPAL_toggleNewsLinks (store.js), gdy w panelu jest wpis. -->
+      <nav class="nav__links" id="navLinks" aria-label="Nawigacja główna">
+        <a href="index.html#o-lowisku">O łowisku</a>
+        <a href="index.html#dlaczego">Dlaczego my</a>
+        <a href="index.html#aktualnosci" hidden>Aktualności</a>
+        <a href="galeria.html">Galeria</a>
+        <a href="stanowiska.html" class="is-current" aria-current="page">Stanowiska</a>
+        <a href="regulamin.html">Regulamin</a>
+        <a href="index.html#oferta">Oferta</a>
+        <a href="index.html#kontakt">Kontakt</a>
+        <!-- EDYCJA: adres rezerwacji ustawia SPAL_BOOKING_URL w data.js — store.js podmienia nim linki z klasą js-book.
+             Adres wpisany w HTML to zapas bez JS; na sztywno stoi też w JSON-LD (index, stanowiska) i w 404.html. -->
+        <a href="https://rezerwacje.lowisko.spalona.eu/" class="js-book nav__cta nav__cta--book" target="_blank" rel="noopener noreferrer">Rezerwacja</a>
+      </nav>
+    </div>
+  </header>
+  <span id="top"></span>
+
+  <main id="tresc">
+
+  <!-- ===================== HERO + KARUZELA ===================== -->
+  <!-- Ta sama karuzela (slajdy, sterowanie, infografika) stoi w czterech plikach:
+       index.html, galeria.html, stanowiska.html i regulamin.html — strony różnią się
+       tylko blokiem .hero__content i tym, że hero podstron jest niższe niż ekran (klasa
+       .hero--page, opis w styles.css). Mechanika dla wszystkich czterech: hero.js. -->
+  <section class="hero hero--page" id="hero">
+    <div class="hero__carousel" id="carousel">
+      <!-- Slajd 1: główne zdjęcie łowiska -->
+      <div class="slide is-active" data-type="photo" data-label="Łowisko z lotu ptaka">
+        <div class="slide__media slide__media--photo ken-burns" role="img" aria-label="Łowisko Spalona z lotu ptaka"></div>
+      </div>
+      <!-- Slajd 2: film z lotu ptaka. preload="none": plik ma 1,1 MB, a slajd pojawia
+           się dopiero po 6,5 s (przy ograniczonym ruchu nigdy sam) — pobieranie rusza
+           przy pierwszym wejściu na slajd (play() w hero.js), do tego czasu plakat. -->
+      <div class="slide" data-type="video" data-label="Film z drona nad łowiskiem">
+        <div class="slide__media slide__media--video">
+          <video class="hero-video" id="heroVideo" muted loop playsinline preload="none"
+                 poster="Img/Spalona_z_lotu_ptaka.webp" aria-label="Film z lotu ptaka nad łowiskiem Spalona">
+            <source src="Img/Film_z_lotu_ptaka.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+      <!-- Slajd 3: infografika „Jak trzymać rybę do zdjęcia". Sam slajd to tylko
+           granatowe tło — treść leży w warstwie #heroGuide niżej, nad przyciemnieniem,
+           bo pod nim złoto i zieleń ilustracji traciłyby kontrast. -->
+      <div class="slide" data-type="guide" data-label="Jak trzymać rybę do zdjęcia">
+        <div class="slide__media slide__media--guide" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="hero__scrim"></div>
+
+    <div class="wrap hero__content hero__content--page">
+      <!-- Nagłówek podstrony na slajdzie ze zdjęciem i z filmem (na slajdzie 3 ustępuje infografice). -->
+      <h1 class="hero__title">Nasze <span class="ink-gold">stanowiska</span></h1>
+      <!-- EDYCJA: nagłówek jest tylko w HTML. Liczby stanowisk i stref z pierwszego zdania leadu i z <title>
+           stoją też w data-st-n / data-st-z — stanowiska.js podmienia zdanie i <title> tylko wtedy, gdy lista
+           z panelu ma inne liczby. Zmieniając tekst, popraw też te atrybuty. -->
+      <p class="hero__lead"><span id="stLead" data-st-n="17" data-st-z="4">Siedemnaście stanowisk w czterech strefach łowiska.</span> Zobacz zdjęcia, sprawdź mapy
+        głębokości i twardości dna, a potem zarezerwuj swoje miejsce nad wodą.</p>
+      <div class="hero__actions">
+        <a class="js-book btn btn--gold" href="https://rezerwacje.lowisko.spalona.eu/" target="_blank" rel="noopener noreferrer">
+          Rezerwuj stanowisko <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== Infografika do slajdu 3: jak trzymać rybę do zdjęcia =====
+         TA SAMA INFOGRAFIKA stoi w czterech plikach: index.html, galeria.html,
+         stanowiska.html i regulamin.html (karuzela hero jest na każdej z tych stron).
+         Każdą zmianę tekstu lub układu tego bloku wprowadź we wszystkich czterech.
+         Warstwa-rodzeństwo .hero__content, a nie dziecko slajdu: nagłówek hero jest
+         wyśrodkowanym blokiem 760 px i obok niego nie ma miejsca, więc na czas
+         slajdu 3 hero.js (klasa .is-guide na #hero) wygasza nagłówek i pokazuje to.
+         Tekst jest w HTML-u, nie w obrazku — do przeczytania dla wyszukiwarek
+         i czytników ekranu. Rysunki leżą w Img/Infografika/ (jeden plik SVG na
+         rysunek) — podmiana pliku zmienia rysunek wszędzie, gdzie stoi ta karuzela.
+         Bez JS warstwa zostaje ukryta (visibility), tak jak cały slajd 3. -->
+    <div class="hcare" id="heroGuide" role="group" aria-labelledby="hcareTitle">
+      <div class="hcare__inner">
+        <div class="hcare__head">
+          <div>
+            <p class="hcare__kicker">Złów i wypuść</p>
+            <h2 class="hcare__title" id="hcareTitle">Jak trzymać rybę do&nbsp;zdjęcia</h2>
+          </div>
+        </div>
+
+        <!-- Uzasadnienia (.hcare__why) na niskich ekranach chowa CSS tylko wizualnie —
+             czytnik ekranu dalej je czyta; ukryta pauza „—" oddziela je od nazwy zasady. -->
+        <div class="hcare__panel hcare__panel--good">
+          <div class="hcare__figure">
+            <h3 class="hcare__tag hcare__tag--good">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>
+              Dobrze
+            </h3>
+            <div class="hcare__scene">
+              <img class="hcare__ill" src="Img/Infografika/dobrze-chwyt.svg" width="560" height="310" decoding="async"
+                   alt="Dobry chwyt: karp trzymany poziomo na dwóch mokrych dłoniach, od spodu — jedna dłoń tuż za płetwami piersiowymi, druga pod tylną częścią ciała — nisko nad matą.">
+              <img class="hcare__knee" src="Img/Infografika/dobrze-na-kleczkach.svg" width="120" height="120" alt="" decoding="async">
+            </div>
+          </div>
+          <ul class="hcare__rules">
+            <li><b>Mokre ręce</b> <span class="hcare__why"><span class="visually-hidden">— </span>suche dłonie zdzierają z&nbsp;ryby ochronny śluz</span></li>
+            <li><b>Na klęczkach, nisko nad&nbsp;matą</b> <span class="hcare__why"><span class="visually-hidden">— </span>jeśli ryba się wyślizgnie, spadnie na miękkie</span></li>
+            <li><b>Dwie dłonie pod&nbsp;rybą</b> <span class="hcare__why"><span class="visually-hidden">— </span>jedna tuż za płetwami piersiowymi, druga pod tylną częścią ciała</span></li>
+            <li><b>Krótko i&nbsp;na mokro</b> <span class="hcare__why"><span class="visually-hidden">— </span>aparat przygotuj wcześniej, polewaj rybę wodą, kilka zdjęć i&nbsp;od razu do wody</span></li>
+          </ul>
+        </div>
+
+        <div class="hcare__panel hcare__panel--bad">
+          <h3 class="hcare__tag hcare__tag--bad">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="m8 8 8 8m0-8-8 8"/></svg>
+            Źle
+          </h3>
+          <!-- miniatury z pustym alt: to, co pokazują, mówi podpis tuż pod nimi -->
+          <ul class="hcare__cases">
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-na-stojaco.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Wysoko, na&nbsp;stojąco</b> <span class="hcare__why"><span class="visually-hidden">— </span>upadek z&nbsp;wysokości grozi obrażeniami wewnętrznymi</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic hcare__pic--bleed" src="Img/Infografika/zle-skrzela.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Palce w&nbsp;skrzelach</b> <span class="hcare__why"><span class="visually-hidden">— </span>uszkodzone skrzela krwawią, ryba może nie przeżyć</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-pionowo.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Pionowo za&nbsp;pysk</b> <span class="hcare__why"><span class="visually-hidden">— </span>ciężar ciała obciąża szczękę i&nbsp;kręgosłup</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-sciskanie.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Ściskanie brzucha</b> <span class="hcare__why"><span class="visually-hidden">— </span>nacisk miażdży narządy wewnętrzne</span></p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- sterowanie karuzelą: strzałki i pauza mają [hidden], odkrywa je hero.js —
+         bez JavaScriptu byłyby martwymi przyciskami w kolejności Tab -->
+    <button class="carousel__arrow carousel__arrow--prev" id="cPrev" aria-label="Poprzedni slajd" hidden>‹</button>
+    <button class="carousel__arrow carousel__arrow--next" id="cNext" aria-label="Następny slajd" hidden>›</button>
+    <div class="carousel__dots" id="cDots" role="group" aria-label="Wybór slajdu"></div>
+    <!-- WCAG 2.2.2 (poziom A): każda animacja startująca sama i trwająca ponad 5 s
+         musi mieć widoczny sposób zatrzymania. -->
+    <button class="carousel__pause" id="cPause" type="button" aria-pressed="false" hidden aria-label="Wstrzymaj automatyczną zmianę slajdów">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </section>
+
+  <!-- fala przejściowa -->
+  <div class="wave-top" aria-hidden="true">
+    <svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 60 C 240 90 480 20 720 40 C 960 60 1200 95 1440 55 L1440 90 L0 90 Z"></path></svg>
+  </div>
+
+  <!-- ===================== SIATKA STANOWISK ===================== -->
+  <section class="gal-body section" id="stanowiska">
+    <div class="wrap">
+
+      <!-- Strefy, licznik i karty buduje stanowiska.js z listy stanowisk z panelu (zakładka „Stanowiska”,
+           SPAL_stations w store.js); bez zmian w panelu to lista wbudowana z data.js. -->
+      <div class="st-bar">
+        <div class="gal-seg" id="stZones" role="group" aria-label="Filtr stref łowiska">
+          <!-- przyciski stref wypełnia stanowiska.js -->
+        </div>
+        <!-- Licznik tylko dla czytników ekranu (decyzja 2026-10-07: bez „17 stanowisk” obok filtra) —
+             po wyborze strefy ogłasza np. „5 z 17 stanowisk”. -->
+        <p class="st-bar__count visually-hidden" id="stCount" aria-live="polite"></p>
+      </div>
+
+      <!-- siatka kart (wypełniana przez stanowiska.js) -->
+      <div class="gal-grid" id="stGrid"></div>
+      <p class="gal-empty" id="stEmpty" hidden>W tej strefie nie ma stanowisk.</p>
+
+    </div>
+  </section>
+
+  <!-- ===================== MAPY ŁOWISKA ===================== -->
+  <section class="section section--mist maps" id="mapy">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Mapy łowiska</p>
+        <h2 class="h2">Poznaj wodę, zanim zarzucisz</h2>
+        <p class="lead-muted center">Rozmieszczenie stanowisk, głębokości i twardość dna na całym zalewie.
+          Kliknij mapę, aby ją powiększyć.</p>
+      </div>
+
+      <!-- Mapy wpisane w HTML — dla wyszukiwarek i przeglądarek bez JS (inaczej pod
+           nagłówkiem stałaby pusta siatka). Markup MUSI odpowiadać tablicy MAPS
+           w stanowiska.js: skrypt przebudowuje tę siatkę i dopisuje obsługę
+           powiększenia (role="button", tabindex, aria-label). Tutaj celowo ich nie
+           ma — bez JS byłyby martwymi przyciskami w kolejności Tab. -->
+      <!-- UWAGA: te same mapy (pliki, wymiary) stoją też w index.html (#homeMaps) — zmieniaj razem. -->
+      <div class="map-grid" id="mapGrid">
+        <figure class="mapcard reveal" data-map="0">
+          <div class="mapcard__frame"><img class="mapcard__img" src="Img/Mapy/mapa-lowiska.webp" width="464" height="666" alt="Mapa łowiska — Łowisko Spalona" loading="lazy" decoding="async" /></div>
+          <figcaption class="mapcard__cap"><b>Mapa łowiska</b><span>Poglądowe rozmieszczenie stanowisk na zalewie</span></figcaption>
+        </figure>
+        <figure class="mapcard reveal" data-map="1">
+          <div class="mapcard__frame"><img class="mapcard__img" src="Img/Mapy/mapa-glebokosci.webp" width="1222" height="1291" alt="Mapa głębokości — Łowisko Spalona" loading="lazy" decoding="async" /></div>
+          <figcaption class="mapcard__cap"><b>Mapa głębokości</b><span>Głębokości w poszczególnych częściach zalewu</span></figcaption>
+        </figure>
+        <figure class="mapcard reveal" data-map="2">
+          <div class="mapcard__frame"><img class="mapcard__img" src="Img/Mapy/mapa-twardosci-dna.webp" width="1129" height="1291" alt="Mapa twardości dna — Łowisko Spalona" loading="lazy" decoding="async" /></div>
+          <figcaption class="mapcard__cap"><b>Mapa twardości dna</b><span>Charakter dna — od miękkiego mułu po twardy grunt</span></figcaption>
+        </figure>
+      </div>
+
+      <p class="maps__note reveal">Mapy mają charakter poglądowy — służą do orientacji w terenie i planowania
+        zasiadki, a nie do pomiarów.</p>
+    </div>
+  </section>
+
+  <!-- ===================== CTA REZERWACJA ===================== -->
+  <section class="section book-cta-section">
+    <div class="wrap">
+      <div class="book-cta reveal">
+        <div class="book-cta__text">
+          <p class="kicker">Rezerwacja online</p>
+          <h2 class="h2">Wybrałeś stanowisko? Zarezerwuj termin</h2>
+          <p class="lead-muted">Rezerwacje prowadzimy w osobnym systemie — wybierasz stanowisko, klikasz dzień
+            przyjazdu i wyjazdu, a kalendarz od razu pokazuje wolne terminy.</p>
+        </div>
+        <a class="js-book btn btn--gold book-cta__btn" href="https://rezerwacje.lowisko.spalona.eu/" target="_blank" rel="noopener noreferrer">
+          Przejdź do rezerwacji <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STOPKA ===================== -->
+  </main>
+
+  <!-- UWAGA: stopka jest powielona w index, galeria, stanowiska i regulamin.html — zmianę powtórz w każdym.
+       Skrypt strony nadpisuje #fbBtn (Facebook z panelu, zakładka „Kontakt”) i #year; adres jest tylko w HTML. -->
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a href="index.html#top" class="brand brand--footer">
+        <img src="Img/LogoSpalona-92.webp" srcset="Img/LogoSpalona-92.webp 2x, Img/LogoSpalona-156.webp 3x" width="46" height="46" alt="Logo Łowisko Spalona" class="brand__logo" />
+        <span class="brand__text"><strong>Łowisko&nbsp;Spalona</strong></span>
+      </a>
+      <nav class="footer__nav" aria-label="Stopka">
+        <a href="index.html#o-lowisku">O łowisku</a>
+        <a href="index.html#dlaczego">Dlaczego my</a>
+        <a href="index.html#aktualnosci" hidden>Aktualności</a>
+        <a href="galeria.html">Galeria</a>
+        <a href="stanowiska.html">Stanowiska</a>
+        <a href="regulamin.html">Regulamin</a>
+        <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+        <a href="index.html#oferta">Oferta</a>
+        <a href="index.html#kontakt">Kontakt</a>
+        <a class="js-book" href="https://rezerwacje.lowisko.spalona.eu/" target="_blank" rel="noopener noreferrer">Rezerwacja</a>
+      </nav>
+      <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/p/%C5%81owisko-Spalona-Karp-100010311318908/?locale=pl_PL" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+    <div class="wrap footer__bottom">
+      <span>© <span id="year">2026</span> Łowisko Spalona „Strefa Ciszy”, Akacjowa 89, 59-216 Spalona. Wszelkie prawa zastrzeżone.</span>
+      <div class="footer__bottom-r">
+        <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+        <span class="footer__credit">Realizacja: <span class="footer__credit-name">Dawid Majewski</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== LIGHTBOX ===================== -->
+  <!-- UWAGA: id nakładki (galLightbox, lbBackdrop, lbClose, lbPrev, lbNext, lbStage) czyta lightbox.js —
+       ta sama budowa stoi w index, galeria i stanowiska.html; nie zmieniaj tych id. -->
+  <div class="lightbox" id="galLightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Powiększone zdjęcie">
+    <div class="lightbox__backdrop" id="lbBackdrop"></div>
+    <button class="lightbox__close" id="lbClose" type="button" aria-label="Zamknij (Esc)">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" aria-label="Poprzednie zdjęcie">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="lightbox__stage" id="lbStage"></div>
+    <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Następne zdjęcie">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- UWAGA: data.js (treść domyślna) musi stać przed store.js (treść z api.php, pomocniki SPAL_*),
+       a oba oraz lightbox.js — przed stanowiska.js. -->
+  <!-- UWAGA: po zmianie pliku CSS/JS podbij jego ?v= na każdej stronie, która go ładuje (szczegóły: .htaccess). -->
+  <script src="data.js?v=20261103-panel"></script>
+  <script src="store.js?v=20261206"></script>
+  <script src="lightbox.js?v=20261007"></script>
+  <script src="hero.js?v=20260929"></script>
+  <script src="stanowiska.js?v=20261007"></script>
+</body>
+</html>

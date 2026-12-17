@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Łowisko Spalona — infografika, BŁĘDNY CHWYT: ryba zwisa pionowo trzymana za pysk. Plik samodzielny, bez tekstu i skryptów. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+  <defs>
+    <!-- karp: złoto-brązowy gradient od grzbietu do jasnego brzucha -->
+    <linearGradient id="karp-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="132">
+      <stop offset="0" stop-color="#94662f"/><stop offset=".36" stop-color="#cf9b52"/>
+      <stop offset=".7" stop-color="#e6c283"/><stop offset="1" stop-color="#f3e0b6"/>
+    </linearGradient>
+    <!-- płetwy za tułowiem: ogonowa, grzbietowa, brzuszna, odbytowa -->
+    <g id="karp-tyl" fill="#b57e40" stroke="#0b1f31" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M266 56c18-12 38-32 70-56-2 26-10 50-24 72 14 22 24 46 28 74-34-18-56-38-74-58Z"/>
+      <path d="M106 16l14-40c14 3 28 11 42 16 30 10 60 26 86 44l-6 12Z"/>
+      <path d="M136 128c12 10 22 22 30 34-16-2-30-14-38-30Z"/>
+      <path d="M226 108c8 12 16 22 26 30 2-14 4-26 6-40Z"/>
+    </g>
+    <!-- tułów: gradient, łuski przycięte do obrysu, kropkowana linia boczna -->
+    <g id="karp-tulow">
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="url(#karp-gradient)"/>
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="none" stroke="#0b1f31" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <!-- głowa: pokrywa skrzelowa, oko, pysk i wąsiki -->
+    <g id="karp-glowa" fill="none" stroke="#0b1f31" stroke-linecap="round">
+      <path d="M2 74c6-16 26-38 54-50l4-1c18 23 20 71-2 97-14-4-30-12-44-28C8 86 4 80 2 74Z" fill="url(#karp-gradient)" stroke="none"/>
+      <path d="M60 23c18 23 20 71-2 97" stroke-width="6"/>
+      <circle cx="30" cy="52" r="8" fill="#f0d6a0" stroke-width="4.800000000000001"/>
+      <circle cx="30" cy="52" r="5" fill="#0b1f31" stroke="none"/>
+      <path d="M2 74c1 5 6 9 13 9" stroke-width="6"/>
+    </g>
+    <!-- płetwa piersiowa (po stronie aparatu, na wierzchu) -->
+    <g id="karp-piersiowa">
+      <path d="M64 108c16 6 32 18 42 36-16 0-32-10-46-26Z" fill="#c08847" stroke="#0b1f31" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <g id="karp"><use href="#karp-tyl"/><use href="#karp-tulow"/><use href="#karp-glowa"/><use href="#karp-piersiowa"/></g>
+    <g id="chwyt" stroke="#0b1f31" stroke-width="2" stroke-linejoin="round">
+      <path d="M-19-60l1 44h38l2-44Z" fill="#3a6e97"/>
+      <path d="M-18-24h38" stroke="#f3e3c6" stroke-opacity=".55" stroke-width="1.6"/>
+      <path d="M-24-18c-2 10 0 18 3 22h43c3-4 5-12 3-22Z" fill="#d8b488"/>
+      <g fill="#efd6b4"><rect x="-24" y="-4" width="12" height="26" rx="6"/><rect x="-12" y="-4" width="12" height="30" rx="6"/><rect x="0" y="-4" width="12" height="29" rx="6"/><rect x="12" y="-4" width="11" height="23" rx="5.5"/></g>
+    </g>
+  </defs>
+  <!-- karp głową do góry, cały ciężar na szczęce -->
+  <g transform="translate(106 16) rotate(90) scale(.3)"><use href="#karp"/></g>
+  <use href="#chwyt" transform="translate(82 6) scale(.46)"/>
+  <!-- przeciążenie szczęki i ciężar ciągnący w dół -->
+  <path d="m92 17 8-4m-6 10 8 1" stroke="#e8765e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M40 40v48m-7-9 7 9 7-9" fill="none" stroke="#e8765e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

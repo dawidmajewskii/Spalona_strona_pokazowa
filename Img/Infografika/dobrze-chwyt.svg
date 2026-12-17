@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Łowisko Spalona — infografika „Jak trzymać rybę do zdjęcia": DOBRY CHWYT. Karp poziomo w dwóch mokrych dłoniach, od spodu, tuż nad matą. Plik samodzielny: bez tekstu, skryptów i odwołań do innych plików. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 310" width="560" height="310">
+  <defs>
+    <!-- karp: złoto-brązowy gradient od grzbietu do jasnego brzucha -->
+    <linearGradient id="karp-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="132">
+      <stop offset="0" stop-color="#94662f"/><stop offset=".36" stop-color="#cf9b52"/>
+      <stop offset=".7" stop-color="#e6c283"/><stop offset="1" stop-color="#f3e0b6"/>
+    </linearGradient>
+    <!-- łuski: łuki wolnym brzegiem ku ogonowi, rzędy przesunięte o pół łuski -->
+    <pattern id="karp-luski" width="18" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0a8 8 0 0 1 0 16M9-8a8 8 0 0 1 0 16M9 8a8 8 0 0 1 0 16" fill="none" stroke="#6b4618" stroke-opacity=".28" stroke-width="1.2"/>
+    </pattern>
+    <clipPath id="karp-obrys"><path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z"/></clipPath>
+    <!-- płetwy za tułowiem: ogonowa, grzbietowa, brzuszna, odbytowa -->
+    <g id="karp-tyl" fill="#b57e40" stroke="#0b1f31" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M266 56c18-12 38-32 70-56-2 26-10 50-24 72 14 22 24 46 28 74-34-18-56-38-74-58Z"/>
+      <path d="M106 16l14-40c14 3 28 11 42 16 30 10 60 26 86 44l-6 12Z"/>
+      <path d="M136 128c12 10 22 22 30 34-16-2-30-14-38-30Z"/>
+      <path d="M226 108c8 12 16 22 26 30 2-14 4-26 6-40Z"/>
+      <path d="M283 59l41-47M285 64l40-30M286 69l30-14M286 76l28 10M286 81l37 23M284 86l44 40M117 18l4-3" fill="none" stroke="#5c3b12" stroke-opacity=".38" stroke-width="1.15"/>
+      <path d="M118 14l3-32M134 13l11-25M152 14l13-18M171 17l13-14M192 23l13-10M214 31l11-6M134 131l26 26M132 133l14 18M234 108l14 26M246 104l8 28" fill="none" stroke="#5c3b12" stroke-opacity=".38" stroke-width="1.15"/>
+      <path d="M118 12l3-34" fill="none" stroke="#5c3b12" stroke-opacity=".55" stroke-width="1.6"/>
+    </g>
+    <!-- tułów: gradient, łuski przycięte do obrysu, kropkowana linia boczna -->
+    <g id="karp-tulow">
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="url(#karp-gradient)"/>
+      <rect x="66" y="0" width="214" height="140" fill="url(#karp-luski)" clip-path="url(#karp-obrys)"/>
+      <path d="M70 76c56-8 130-8 204 2" fill="none" stroke="#6b4618" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="none" stroke="#0b1f31" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+    <!-- głowa: pokrywa skrzelowa, oko, pysk i wąsiki -->
+    <g id="karp-glowa" fill="none" stroke="#0b1f31" stroke-linecap="round">
+      <path d="M2 74c6-16 26-38 54-50l4-1c18 23 20 71-2 97-14-4-30-12-44-28C8 86 4 80 2 74Z" fill="url(#karp-gradient)" stroke="none"/>
+      <path d="M60 23c18 23 20 71-2 97" stroke-width="2.2"/>
+      <path d="M46 32c10 20 10 54-2 74" stroke="#6b4618" stroke-opacity=".42" stroke-width="1.4"/>
+      <circle cx="30" cy="52" r="6.5" fill="#f0d6a0" stroke-width="1.8"/>
+      <circle cx="30" cy="52" r="3.6" fill="#0b1f31" stroke="none"/>
+      <circle cx="28.8" cy="50.8" r="1.2" fill="#fff" stroke="none"/>
+      <path d="M2 74c1 5 6 9 13 9M6 70c-6 2-9 7-8 12M15 83c-3 7-1 14 5 18" stroke-width="2"/>
+    </g>
+    <!-- płetwa piersiowa (po stronie aparatu, na wierzchu) -->
+    <g id="karp-piersiowa">
+      <path d="M64 108c16 6 32 18 42 36-16 0-32-10-46-26Z" fill="#c08847" stroke="#0b1f31" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M68 112l32 29M65 116l22 20" fill="none" stroke="#5c3b12" stroke-opacity=".38" stroke-width="1.15" stroke-linecap="round"/>
+    </g>
+    <!-- rękaw: blednie ku dołowi i chowa się za matą (mata jest rysowana po rybie) -->
+    <linearGradient id="rekaw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a6e97"/><stop offset=".45" stop-color="#3a6e97" stop-opacity=".9"/><stop offset="1" stop-color="#3a6e97" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rekaw-obrys" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1f31"/><stop offset=".5" stop-color="#0b1f31" stop-opacity=".85"/><stop offset="1" stop-color="#0b1f31" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Dłoń od spodu, widziana od strony aparatu, w dwóch warstwach. (0,0) = środek
+         dłoni na linii brzucha. Warstwa POD rybą: wnętrze dłoni, nadgarstek i rękaw
+         (górny brzeg chowa się za brzuchem, więc widać, że ryba LEŻY w dłoni). -->
+    <g id="dlon-spod" stroke="#0b1f31" stroke-width="1.96" stroke-linejoin="round">
+      <path d="M-14.5 25h29l2.5 48h-34Z" fill="url(#rekaw)" stroke="none"/>
+      <path d="M-17 73-14.5 25h29l2.5 48" fill="none" stroke="url(#rekaw-obrys)"/>
+      <path d="M-14 29.5h28" stroke="#f3e3c6" stroke-opacity=".5" stroke-width="1.43"/>
+      <path d="M-31-7C-31 3-25 11-12 14.5l-.6 12.5h25.2l-.6-12.5C25 11 31 3 31-7Z" fill="#d8b488"/>
+      <path d="M-12 14.5c7 2.4 17 2.4 24 0" fill="none" stroke-opacity=".45" stroke-width="1.16"/>
+    </g>
+    <!-- warstwa NA rybie: tylko opuszki lekko rozstawionych palców, zawinięte na bok -->
+    <g id="dlon-palce">
+      <path d="M-28 6C-28.6-1-27.2-7-23.2-7.6c3.4-.5 5.6 1.8 6 5.4l.4 4.6c.2-6.4 2.4-11 6.4-11.4 4-.4 6.2 3.6 6.2 9l.2 3.8c.4-6.8 2.6-11 6.6-11.2 4-.2 6 3.8 6 9.4v3.4c.6-5.4 2.8-8.6 6.2-8.4 3.8.2 5.4 5 5 11.6C25 11 12 13 0 13S-26 11-27 5Z" fill="#efd6b4"/>
+      <path d="M-28 6C-28.6-1-27.2-7-23.2-7.6c3.4-.5 5.6 1.8 6 5.4l.4 4.6c.2-6.4 2.4-11 6.4-11.4 4-.4 6.2 3.6 6.2 9l.2 3.8c.4-6.8 2.6-11 6.6-11.2 4-.2 6 3.8 6 9.4v3.4c.6-5.4 2.8-8.6 6.2-8.4 3.8.2 5.4 5 5 11.6" fill="none" stroke="#0b1f31" stroke-width="1.96" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-16.8 2.4c0 2.4.2 4.6-.2 6.8M-4 1.6c0 2.6 0 5-.2 7.4M9.4 1.4c0 2.6 0 5.2-.2 7.6" fill="none" stroke="#0b1f31" stroke-opacity=".6" stroke-width="1.16" stroke-linecap="round"/>
+    </g>
+    <path id="kropla" d="M0-7c3 5 5 8 5 10.5a5 5 0 0 1-10 0C-5 1-3-2 0-7Z" fill="#a8d5f0" stroke="#0b1f31" stroke-width="1.4"/>
+  </defs>
+  <!-- cała scena przesunięta w lewo: prawy górny róg zostaje wolny na wstawkę „na klęczkach" -->
+  <g transform="translate(-12 0)">
+    <!-- karp w dłoniach: przednia tuż za płetwami piersiowymi, tylna pod tylną częścią
+         ciała, przed płetwą odbytową -->
+    <g transform="translate(86 60)">
+      <use href="#karp-tyl"/>
+      <use href="#dlon-spod" transform="translate(122 131) rotate(3) scale(1.12)"/>
+      <use href="#dlon-spod" transform="translate(200 117) rotate(-21) scale(1.12)"/>
+      <use href="#karp-tulow"/>
+      <use href="#karp-glowa"/>
+      <use href="#dlon-palce" transform="translate(122 131) rotate(3) scale(1.12)"/>
+      <use href="#dlon-palce" transform="translate(200 117) rotate(-21) scale(1.12)"/>
+      <use href="#karp-piersiowa"/>
+      <!-- mokry połysk wzdłuż grzbietu -->
+      <path d="M80 31c22-12 50-17 80-13" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M176 25c12 3 22 7 32 13" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <!-- mata: wierzch, przód i przeszycie. Rysowana PO rybie i dłoniach: tylko rękawy
+         sięgają niżej niż jej górna krawędź (y 254), więc mata je przycina — ramiona
+         znikają za matą, zamiast leżeć półprzezroczyste na jej wierzchu. -->
+    <path d="M30 266c0-8 8-12 20-12h432c12 0 20 4 20 12l4 16H26Z" fill="#46644a" stroke="#0b1f31" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M26 282h480v10c0 7-6 12-14 12H40c-8 0-14-5-14-12Z" fill="#344d38" stroke="#0b1f31" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M52 263h428" stroke="#f3e3c6" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="7 6" stroke-linecap="round"/>
+    <!-- krople spływające na matę -->
+    <use href="#kropla" transform="translate(176 238)"/>
+    <use href="#kropla" transform="translate(250 246) scale(.7)"/>
+    <use href="#kropla" transform="translate(338 232) scale(.8)"/>
+    <use href="#kropla" transform="translate(402 242) scale(.9)"/>
+  </g>
+</svg>

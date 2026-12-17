@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Łowisko Spalona — infografika, BŁĘDNY CHWYT: palce wsunięte pod pokrywę skrzelową. Plik samodzielny, bez tekstu i skryptów. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+  <defs>
+    <!-- karp: złoto-brązowy gradient od grzbietu do jasnego brzucha -->
+    <linearGradient id="karp-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="132">
+      <stop offset="0" stop-color="#94662f"/><stop offset=".36" stop-color="#cf9b52"/>
+      <stop offset=".7" stop-color="#e6c283"/><stop offset="1" stop-color="#f3e0b6"/>
+    </linearGradient>
+    <!-- łuski: łuki wolnym brzegiem ku ogonowi, rzędy przesunięte o pół łuski -->
+    <pattern id="karp-luski" width="18" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0a8 8 0 0 1 0 16M9-8a8 8 0 0 1 0 16M9 8a8 8 0 0 1 0 16" fill="none" stroke="#6b4618" stroke-opacity=".28" stroke-width="1.2"/>
+    </pattern>
+    <clipPath id="karp-obrys"><path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z"/></clipPath>
+    <!-- płetwy za tułowiem: ogonowa, grzbietowa, brzuszna, odbytowa -->
+    <g id="karp-tyl" fill="#b57e40" stroke="#0b1f31" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M266 56c18-12 38-32 70-56-2 26-10 50-24 72 14 22 24 46 28 74-34-18-56-38-74-58Z"/>
+      <path d="M106 16l14-40c14 3 28 11 42 16 30 10 60 26 86 44l-6 12Z"/>
+      <path d="M136 128c12 10 22 22 30 34-16-2-30-14-38-30Z"/>
+      <path d="M226 108c8 12 16 22 26 30 2-14 4-26 6-40Z"/>
+      <path d="M283 59l41-47M285 64l40-30M286 69l30-14M286 76l28 10M286 81l37 23M284 86l44 40M117 18l4-3" fill="none" stroke="#5c3b12" stroke-opacity=".38" stroke-width="1.36"/>
+      <path d="M118 14l3-32M134 13l11-25M152 14l13-18M171 17l13-14M192 23l13-10M214 31l11-6M134 131l26 26M132 133l14 18M234 108l14 26M246 104l8 28" fill="none" stroke="#5c3b12" stroke-opacity=".38" stroke-width="1.36"/>
+      <path d="M118 12l3-34" fill="none" stroke="#5c3b12" stroke-opacity=".55" stroke-width="1.89"/>
+    </g>
+    <!-- tułów: gradient, łuski przycięte do obrysu, kropkowana linia boczna -->
+    <g id="karp-tulow">
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="url(#karp-gradient)"/>
+      <rect x="66" y="0" width="214" height="140" fill="url(#karp-luski)" clip-path="url(#karp-obrys)"/>
+      <path d="M70 76c56-8 130-8 204 2" fill="none" stroke="#6b4618" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <path d="M276 87c-6 1-14 3-22 6-20 9-42 21-68 29-36 10-78 12-110 4-28-8-50-22-62-34-6-6-10-12-12-18 6-16 26-38 54-50 24-10 44-15 68-15 46 0 98 19 134 41 6 4 12 6 18 7Z" fill="none" stroke="#0b1f31" stroke-width="2.6" stroke-linejoin="round"/>
+    </g>
+    <!-- koralowe kreskowanie strefy urazu -->
+    <pattern id="kreski" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="#e8765e" fill-opacity=".35"/>
+      <path d="M1.2 0v5" stroke="#ff9f86" stroke-width="2"/>
+    </pattern>
+    <!-- odgięta pokrywa skrzelowa: kształt głowy z krawędzią wysuniętą do tyłu -->
+    <path id="pokrywa" d="M2 74c6-16 26-38 54-50l4-1c22 22 26 72 0 97-14-4-30-12-44-28C8 86 4 80 2 74Z"/>
+  </defs>
+  <g transform="translate(-4 -8) scale(1.1)">
+    <use href="#karp-tyl"/>
+    <use href="#karp-tulow"/>
+    <!-- odsłonięte skrzela: czerwień, blaszki i koralowe kreskowanie -->
+    <path d="M58 22C100 34 116 88 64 124L52 118C70 90 72 50 58 22Z" fill="#b3321f"/>
+    <path d="M58 22C100 34 116 88 64 124L52 118C70 90 72 50 58 22Z" fill="url(#kreski)"/>
+    <path d="M78 34c5 4 9 9 11 15M82 50c5 5 8 11 9 17M83 68c4 5 6 11 6 17M81 86c3 5 4 10 3 16M76 103c2 4 2 8 1 12" fill="none" stroke="#5e150c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M60 20C100 34 116 88 64 124" fill="none" stroke="#0b1f31" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- dłoń z prawej, od dołu: dwa palce wsunięte pod krawędź pokrywy. Prawy górny
+         róg zostaje pusty — w kafelku leży tam znak ✗ i wcześniej zakrywał kostki.
+         Dłoń stoi tuż za pokrywą (przesunięta o 12 w lewo, palce krótsze od strony
+         kostek): w wąskich, wysokich kafelkach kadr ucina prawą trzecią część rysunku
+         i z dalej odsuniętej dłoni zostawały same palce jak dwa pręty. -->
+    <g transform="translate(-12 -3)" stroke="#0b1f31" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M134 74 174 56 190 120 138 106Z" fill="#3a6e97"/>
+      <path d="M114 67c-8 2-13 9-12 17 1 9 7 15 15 17l13 3c8 1 15-4 16-12l1-10c0-9-7-15-16-16Z" fill="#d8b488"/>
+      <rect x="-6.5" y="-15" width="13" height="40" rx="6.5" fill="#efd6b4" transform="translate(95.7 65.9) rotate(108.4)"/>
+      <rect x="-6.5" y="-15" width="13" height="40" rx="6.5" fill="#efd6b4" transform="translate(98.3 85.8) rotate(103.4)"/>
+    </g>
+    <!-- pokrywa na wierzchu przykrywa opuszki -->
+    <use href="#pokrywa" fill="url(#karp-gradient)" stroke="#0b1f31" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M46 32c10 20 10 54-2 74" fill="none" stroke="#6b4618" stroke-opacity=".42" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="30" cy="52" r="7" fill="#f0d6a0" stroke="#0b1f31" stroke-width="2"/>
+    <circle cx="30" cy="52" r="3.9" fill="#0b1f31"/><circle cx="28.8" cy="50.8" r="1.3" fill="#fff"/>
+    <path d="M2 74c1 5 6 9 13 9M6 70c-6 2-9 7-8 12M15 83c-3 7-1 14 5 18" fill="none" stroke="#0b1f31" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</svg>

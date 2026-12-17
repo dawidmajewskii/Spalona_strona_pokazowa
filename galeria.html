@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Opisy (description, og, twitter) mówią, CZEMU służy galeria, a nie co w niej
+       jest: strona startuje z pustą galerią, a opisy są statyczne. Bez obietnicy
+       nazwisk łowców — te trafiają na stronę tylko za ich zgodą. -->
+  <meta name="description" content="Galeria połowów Łowiska Spalona na Dolnym Śląsku: tu trafiają zdjęcia karpi i amurów złowionych u nas. Złów i wypuść — każda ryba wraca do wody." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#0b1f31" />
+  <!-- Adres witryny — patrz komentarz w index.html. Podmieniasz domenę: zamień wszędzie. -->
+  <link rel="canonical" href="https://lowisko.spalona.eu/galeria.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Łowisko Spalona — Strefa Ciszy" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:url" content="https://lowisko.spalona.eu/galeria.html" />
+  <meta property="og:title" content="Galeria połowów — Łowisko Spalona" />
+  <meta property="og:description" content="Tu trafiają zdjęcia karpi i amurów złowionych w Spalonej. Złów i wypuść — każda ryba wraca do wody." />
+  <meta property="og:image" content="https://lowisko.spalona.eu/Img/Spalona_z_lotu_ptaka.jpeg" />
+  <meta property="og:image:width" content="1599" />
+  <meta property="og:image:height" content="1065" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Łowisko Spalona z lotu ptaka" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Galeria połowów — Łowisko Spalona" />
+  <meta name="twitter:description" content="Tu trafiają zdjęcia karpi i amurów złowionych w Spalonej. Złów i wypuść — każda ryba wraca do wody." />
+  <meta name="twitter:image" content="https://lowisko.spalona.eu/Img/Spalona_z_lotu_ptaka.jpeg" />
+  <!-- Zdjęcie slajdu 1 karuzeli hero to element LCP — tak jak na stronie głównej.
+       Ten sam WebP co tło w styles.css i plakat filmu niżej — jeden adres, jedno pobranie.
+       og:image i twitter:image celowo zostają na JPEG (najpewniejszy format dla podglądów linków). -->
+  <link rel="preload" as="image" href="Img/Spalona_z_lotu_ptaka.webp" type="image/webp" fetchpriority="high" />
+  <!-- Oba kroje z własnego serwera (Fonts/), bez Google Fonts: tekst (Inter) i nagłówki
+       („Spalona Serif" to przycięta Lora). Preload Intera oraz prostej odmiany i kursywy
+       Lory (akcent w h1) — patrz komentarz w index.html. -->
+  <link rel="preload" href="Fonts/spalona-serif-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="Fonts/spalona-serif-italic-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="Fonts/inter-v4-pl.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261206" />
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <link rel="icon" type="image/png" sizes="48x48" href="Img/favicon-48.png" />
+  <link rel="apple-touch-icon" href="Img/apple-touch-icon.png" />
+  <title>Galeria połowów — Łowisko Spalona | karpie i amury</title>
+</head>
+<body>
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
+
+  <!-- ===================== NAWIGACJA ===================== -->
+  <!-- UWAGA: nagłówek z menu jest powielony w index, galeria, stanowiska i regulamin.html — zmianę powtórz w każdym.
+       Na podstronach kotwice mają przedrostek index.html; link bieżącej strony ma is-current i aria-current.
+       Id nav, navLinks i navToggle czyta skrypt strony (menu mobilne, tło paska po przewinięciu). -->
+  <header class="nav" id="nav">
+    <div class="wrap nav__inner">
+      <a href="index.html#top" class="brand" aria-label="Łowisko Spalona — strona główna">
+        <img src="Img/LogoSpalona-92.webp" srcset="Img/LogoSpalona-92.webp 2x, Img/LogoSpalona-156.webp 3x" width="46" height="46" alt="Logo Łowisko Spalona" class="brand__logo" />
+        <span class="brand__text">
+          <strong>Łowisko&nbsp;Spalona</strong>
+        </span>
+      </a>
+      <!-- Przycisk menu PRZED listą linków: Tab z otwartego menu prowadzi do jego pozycji,
+           a nie do strony schowanej pod panelem. Na komputerze przycisk jest ukryty. -->
+      <button class="nav__toggle" id="navToggle" aria-controls="navLinks" aria-label="Otwórz menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <!-- „Aktualności” startują z [hidden]; odkrywa je SPAL_toggleNewsLinks (store.js), gdy w panelu jest wpis. -->
+      <nav class="nav__links" id="navLinks" aria-label="Nawigacja główna">
+        <a href="index.html#o-lowisku">O łowisku</a>
+        <a href="index.html#dlaczego">Dlaczego my</a>
+        <a href="index.html#aktualnosci" hidden>Aktualności</a>
+        <a href="galeria.html" class="is-current" aria-current="page">Galeria</a>
+        <a href="stanowiska.html">Stanowiska</a>
+        <a href="regulamin.html">Regulamin</a>
+        <a href="index.html#oferta">Oferta</a>
+        <a href="index.html#kontakt">Kontakt</a>
+        <!-- EDYCJA: adres rezerwacji ustawia SPAL_BOOKING_URL w data.js — store.js podmienia nim linki z klasą js-book.
+             Adres wpisany w HTML to zapas bez JS; na sztywno stoi też w JSON-LD (index, stanowiska) i w 404.html. -->
+        <a href="https://rezerwacje.lowisko.spalona.eu/" class="js-book nav__cta nav__cta--book" target="_blank" rel="noopener noreferrer">Rezerwacja</a>
+      </nav>
+    </div>
+  </header>
+  <span id="top"></span>
+
+  <main id="tresc">
+
+  <!-- ===================== HERO + KARUZELA ===================== -->
+  <!-- Ta sama karuzela (slajdy, sterowanie, infografika) stoi w czterech plikach:
+       index.html, galeria.html, stanowiska.html i regulamin.html — strony różnią się
+       tylko blokiem .hero__content i tym, że hero podstron jest niższe niż ekran (klasa
+       .hero--page, opis w styles.css). Mechanika dla wszystkich czterech: hero.js. -->
+  <section class="hero hero--page" id="hero">
+    <div class="hero__carousel" id="carousel">
+      <!-- Slajd 1: główne zdjęcie łowiska -->
+      <div class="slide is-active" data-type="photo" data-label="Łowisko z lotu ptaka">
+        <div class="slide__media slide__media--photo ken-burns" role="img" aria-label="Łowisko Spalona z lotu ptaka"></div>
+      </div>
+      <!-- Slajd 2: film z lotu ptaka. preload="none": plik ma 1,1 MB, a slajd pojawia
+           się dopiero po 6,5 s (przy ograniczonym ruchu nigdy sam) — pobieranie rusza
+           przy pierwszym wejściu na slajd (play() w hero.js), do tego czasu plakat. -->
+      <div class="slide" data-type="video" data-label="Film z drona nad łowiskiem">
+        <div class="slide__media slide__media--video">
+          <video class="hero-video" id="heroVideo" muted loop playsinline preload="none"
+                 poster="Img/Spalona_z_lotu_ptaka.webp" aria-label="Film z lotu ptaka nad łowiskiem Spalona">
+            <source src="Img/Film_z_lotu_ptaka.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+      <!-- Slajd 3: infografika „Jak trzymać rybę do zdjęcia". Sam slajd to tylko
+           granatowe tło — treść leży w warstwie #heroGuide niżej, nad przyciemnieniem,
+           bo pod nim złoto i zieleń ilustracji traciłyby kontrast. -->
+      <div class="slide" data-type="guide" data-label="Jak trzymać rybę do zdjęcia">
+        <div class="slide__media slide__media--guide" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="hero__scrim"></div>
+
+    <div class="wrap hero__content hero__content--page">
+      <!-- Nagłówek podstrony na slajdzie ze zdjęciem i z filmem (na slajdzie 3 ustępuje
+           infografice). #galHeroMeta wypełnia gallery.js liczbą połowów i wagą
+           najcięższych ryb — do tego czasu kontener jest pusty i niewidoczny (.is-pending),
+           ale zajmuje ich miejsce, żeby nagłówek nie podskoczył po ich wpisaniu.
+           Przy pustej galerii rezerwa zostaje — nagłówek nie zjeżdża po odpowiedzi serwera. -->
+      <h1 class="hero__title">Galeria <span class="ink-gold">połowów</span></h1>
+      <div class="gal-hero__stats is-pending" id="galHeroMeta"></div>
+    </div>
+
+    <!-- ===== Infografika do slajdu 3: jak trzymać rybę do zdjęcia =====
+         TA SAMA INFOGRAFIKA stoi w czterech plikach: index.html, galeria.html,
+         stanowiska.html i regulamin.html (karuzela hero jest na każdej z tych stron).
+         Każdą zmianę tekstu lub układu tego bloku wprowadź we wszystkich czterech.
+         Warstwa-rodzeństwo .hero__content, a nie dziecko slajdu: nagłówek hero jest
+         wyśrodkowanym blokiem 760 px i obok niego nie ma miejsca, więc na czas
+         slajdu 3 hero.js (klasa .is-guide na #hero) wygasza nagłówek i pokazuje to.
+         Tekst jest w HTML-u, nie w obrazku — do przeczytania dla wyszukiwarek
+         i czytników ekranu. Rysunki leżą w Img/Infografika/ (jeden plik SVG na
+         rysunek) — podmiana pliku zmienia rysunek wszędzie, gdzie stoi ta karuzela.
+         Bez JS warstwa zostaje ukryta (visibility), tak jak cały slajd 3. -->
+    <div class="hcare" id="heroGuide" role="group" aria-labelledby="hcareTitle">
+      <div class="hcare__inner">
+        <div class="hcare__head">
+          <div>
+            <p class="hcare__kicker">Złów i wypuść</p>
+            <h2 class="hcare__title" id="hcareTitle">Jak trzymać rybę do&nbsp;zdjęcia</h2>
+          </div>
+        </div>
+
+        <!-- Uzasadnienia (.hcare__why) na niskich ekranach chowa CSS tylko wizualnie —
+             czytnik ekranu dalej je czyta; ukryta pauza „—" oddziela je od nazwy zasady. -->
+        <div class="hcare__panel hcare__panel--good">
+          <div class="hcare__figure">
+            <h3 class="hcare__tag hcare__tag--good">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9"/></svg>
+              Dobrze
+            </h3>
+            <div class="hcare__scene">
+              <img class="hcare__ill" src="Img/Infografika/dobrze-chwyt.svg" width="560" height="310" decoding="async"
+                   alt="Dobry chwyt: karp trzymany poziomo na dwóch mokrych dłoniach, od spodu — jedna dłoń tuż za płetwami piersiowymi, druga pod tylną częścią ciała — nisko nad matą.">
+              <img class="hcare__knee" src="Img/Infografika/dobrze-na-kleczkach.svg" width="120" height="120" alt="" decoding="async">
+            </div>
+          </div>
+          <ul class="hcare__rules">
+            <li><b>Mokre ręce</b> <span class="hcare__why"><span class="visually-hidden">— </span>suche dłonie zdzierają z&nbsp;ryby ochronny śluz</span></li>
+            <li><b>Na klęczkach, nisko nad&nbsp;matą</b> <span class="hcare__why"><span class="visually-hidden">— </span>jeśli ryba się wyślizgnie, spadnie na miękkie</span></li>
+            <li><b>Dwie dłonie pod&nbsp;rybą</b> <span class="hcare__why"><span class="visually-hidden">— </span>jedna tuż za płetwami piersiowymi, druga pod tylną częścią ciała</span></li>
+            <li><b>Krótko i&nbsp;na mokro</b> <span class="hcare__why"><span class="visually-hidden">— </span>aparat przygotuj wcześniej, polewaj rybę wodą, kilka zdjęć i&nbsp;od razu do wody</span></li>
+          </ul>
+        </div>
+
+        <div class="hcare__panel hcare__panel--bad">
+          <h3 class="hcare__tag hcare__tag--bad">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="m8 8 8 8m0-8-8 8"/></svg>
+            Źle
+          </h3>
+          <!-- miniatury z pustym alt: to, co pokazują, mówi podpis tuż pod nimi -->
+          <ul class="hcare__cases">
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-na-stojaco.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Wysoko, na&nbsp;stojąco</b> <span class="hcare__why"><span class="visually-hidden">— </span>upadek z&nbsp;wysokości grozi obrażeniami wewnętrznymi</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic hcare__pic--bleed" src="Img/Infografika/zle-skrzela.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Palce w&nbsp;skrzelach</b> <span class="hcare__why"><span class="visually-hidden">— </span>uszkodzone skrzela krwawią, ryba może nie przeżyć</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-pionowo.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Pionowo za&nbsp;pysk</b> <span class="hcare__why"><span class="visually-hidden">— </span>ciężar ciała obciąża szczękę i&nbsp;kręgosłup</span></p>
+            </li>
+            <li class="hcare__case">
+              <img class="hcare__pic" src="Img/Infografika/zle-sciskanie.svg" width="160" height="120" alt="" decoding="async">
+              <p class="hcare__cap"><b>Ściskanie brzucha</b> <span class="hcare__why"><span class="visually-hidden">— </span>nacisk miażdży narządy wewnętrzne</span></p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- sterowanie karuzelą: strzałki i pauza mają [hidden], odkrywa je hero.js —
+         bez JavaScriptu byłyby martwymi przyciskami w kolejności Tab -->
+    <button class="carousel__arrow carousel__arrow--prev" id="cPrev" aria-label="Poprzedni slajd" hidden>‹</button>
+    <button class="carousel__arrow carousel__arrow--next" id="cNext" aria-label="Następny slajd" hidden>›</button>
+    <div class="carousel__dots" id="cDots" role="group" aria-label="Wybór slajdu"></div>
+    <!-- WCAG 2.2.2 (poziom A): każda animacja startująca sama i trwająca ponad 5 s
+         musi mieć widoczny sposób zatrzymania. -->
+    <button class="carousel__pause" id="cPause" type="button" aria-pressed="false" hidden aria-label="Wstrzymaj automatyczną zmianę slajdów">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </section>
+
+  <!-- fala przejściowa -->
+  <div class="wave-top" aria-hidden="true">
+    <svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 60 C 240 90 480 20 720 40 C 960 60 1200 95 1440 55 L1440 90 L0 90 Z"></path></svg>
+  </div>
+
+  <!-- ===================== GALERIA ===================== -->
+  <section class="gal-body section" id="galeria">
+    <div class="wrap">
+
+      <!-- Nagłówek i akapit w statycznym HTML-u: cała siatka poniżej powstaje
+           dopiero w JavaScripcie, więc bez tego strona nie ma dla wyszukiwarek
+           ani jednego <h2> i ani zdania treści. Akapit opisuje, CZEMU służy galeria —
+           jest prawdziwy i przy pustej galerii (start strony), i po dodaniu połowów.
+           Nie obiecuje nazwisk łowców (tylko za ich zgodą) ani filtrów (przy pustej
+           galerii ich nie ma). Ta sama budowa zdania co w #galeria-cta w index.html. -->
+      <div class="section-head reveal">
+        <h2 class="h2">Ryby złowione w&nbsp;Łowisku Spalona</h2>
+        <p class="lead-muted center">Tu trafiają zdjęcia karpi i&nbsp;amurów z&nbsp;naszej wody — z&nbsp;wagą,
+          datą połowu i&nbsp;stanowiskiem. Obowiązuje u&nbsp;nas zasada złów i&nbsp;wypuść: każda ryba
+          wraca do wody.</p>
+      </div>
+
+      <!-- Filtry, licznik i siatkę buduje gallery.js z połowów dodanych w panelu (zakładka „Galeria połowów”). -->
+      <!-- pasek: filtr gatunków + filtr stanowisk + sortowanie (wypełniany przez gallery.js).
+           [hidden] od startu razem z #galCount: bez JavaScriptu (roboty, błąd skryptu)
+           zostawałby pusty pasek z samymi etykietami. gallery.js (apply) odkrywa oba,
+           gdy galeria ma wpisy. -->
+      <div class="gal-toolbar" id="galToolbar" hidden>
+        <div class="gal-toolbar__filters">
+          <div class="gal-toolbar__group">
+            <span class="gal-toolbar__label">Gatunek</span>
+            <div class="gal-filters" id="galSpecies" role="group" aria-label="Filtr gatunków"></div>
+          </div>
+          <div class="gal-toolbar__group" id="galStationsGroup">
+            <span class="gal-toolbar__label">Stanowisko</span>
+            <div class="gal-ddwrap" id="galStations"></div>
+          </div>
+        </div>
+        <div class="gal-toolbar__group gal-toolbar__group--sort">
+          <span class="gal-toolbar__label">Sortuj</span>
+          <div class="gal-sort" id="galSort" role="group" aria-label="Sortowanie"></div>
+        </div>
+      </div>
+
+      <p class="gal-count" id="galCount" aria-live="polite" hidden></p>
+
+      <!-- siatka kart (wypełniana przez gallery.js) -->
+      <div class="gal-grid" id="galGrid"></div>
+
+      <!-- stan pusty — tekst poniżej dotyczy filtrów; gdy galeria nie ma żadnych
+           wpisów, gallery.js podmienia go (brak połowów albo nieudane wczytanie),
+           chowa pasek filtrów i przycisk „Pokaż wszystkie”, a odkrywa #galEmptyCta —
+           gość ma wtedy dokąd pójść dalej zamiast pustej strony -->
+      <div class="gal-empty" id="galEmpty" hidden>
+        <span class="gal-empty__ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7c3.1 0 6 2.2 7 5-1.1 2.8-3.9 5-7 5-4.6 0-8.7-2.2-11-5l-2 3V9l2 3C6.3 9.2 10.4 7 15 7Z"/><circle cx="16.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <p>Brak połowów dla wybranych filtrów.</p>
+        <button type="button" class="btn btn--ghost" id="galReset">Pokaż wszystkie</button>
+        <div class="st-cta gal-empty__cta" id="galEmptyCta" hidden>
+          <a href="stanowiska.html" class="btn btn--navy">Zobacz stanowiska <span aria-hidden="true">→</span></a>
+          <a href="https://rezerwacje.lowisko.spalona.eu/" class="js-book btn btn--gold" target="_blank" rel="noopener noreferrer">Zarezerwuj stanowisko</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== STOPKA ===================== -->
+  </main>
+
+  <!-- UWAGA: stopka jest powielona w index, galeria, stanowiska i regulamin.html — zmianę powtórz w każdym.
+       Skrypt strony nadpisuje #fbBtn (Facebook z panelu, zakładka „Kontakt”) i #year; adres jest tylko w HTML. -->
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a href="index.html#top" class="brand brand--footer">
+        <img src="Img/LogoSpalona-92.webp" srcset="Img/LogoSpalona-92.webp 2x, Img/LogoSpalona-156.webp 3x" width="46" height="46" alt="Logo Łowisko Spalona" class="brand__logo" />
+        <span class="brand__text"><strong>Łowisko&nbsp;Spalona</strong></span>
+      </a>
+      <nav class="footer__nav" aria-label="Stopka">
+        <a href="index.html#o-lowisku">O łowisku</a>
+        <a href="index.html#dlaczego">Dlaczego my</a>
+        <a href="index.html#aktualnosci" hidden>Aktualności</a>
+        <a href="galeria.html">Galeria</a>
+        <a href="stanowiska.html">Stanowiska</a>
+        <a href="regulamin.html">Regulamin</a>
+        <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+        <a href="index.html#oferta">Oferta</a>
+        <a href="index.html#kontakt">Kontakt</a>
+        <a class="js-book" href="https://rezerwacje.lowisko.spalona.eu/" target="_blank" rel="noopener noreferrer">Rezerwacja</a>
+      </nav>
+      <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/p/%C5%81owisko-Spalona-Karp-100010311318908/?locale=pl_PL" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+    <div class="wrap footer__bottom">
+      <span>© <span id="year">2026</span> Łowisko Spalona „Strefa Ciszy”, Akacjowa 89, 59-216 Spalona. Wszelkie prawa zastrzeżone.</span>
+      <div class="footer__bottom-r">
+        <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+        <span class="footer__credit">Realizacja: <span class="footer__credit-name">Dawid Majewski</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== LIGHTBOX ===================== -->
+  <!-- UWAGA: id nakładki (galLightbox, lbBackdrop, lbClose, lbPrev, lbNext, lbStage) czyta lightbox.js —
+       ta sama budowa stoi w index, galeria i stanowiska.html; nie zmieniaj tych id. -->
+  <div class="lightbox" id="galLightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Powiększone zdjęcie połowu">
+    <div class="lightbox__backdrop" id="lbBackdrop"></div>
+    <button class="lightbox__close" id="lbClose" type="button" aria-label="Zamknij (Esc)">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" aria-label="Poprzednie zdjęcie">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="lightbox__stage" id="lbStage"></div>
+    <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Następne zdjęcie">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- UWAGA: data.js (treść domyślna) musi stać przed store.js (treść z api.php, pomocniki SPAL_*),
+       a oba oraz lightbox.js — przed gallery.js. -->
+  <!-- UWAGA: po zmianie pliku CSS/JS podbij jego ?v= na każdej stronie, która go ładuje (szczegóły: .htaccess). -->
+  <script src="data.js?v=20261103-panel"></script>
+  <script src="store.js?v=20261206"></script>
+  <script src="lightbox.js?v=20261007"></script>
+  <script src="hero.js?v=20260929"></script>
+  <script src="gallery.js?v=20261206"></script>
+</body>
+</html>
