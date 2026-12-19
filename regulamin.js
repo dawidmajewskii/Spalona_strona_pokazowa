@@ -127,3 +127,13 @@
 
   start();
 })();
+
+// Bez JavaScriptu spis pozostaje dostępny i rozwinięty.
+(function () {
+  var index = document.querySelector('.rules-index');
+  if (!index) return;
+  var compact = window.matchMedia('(max-width: 960px)');
+  function adjustIndex() { index.open = !compact.matches; }
+  adjustIndex();
+  if (compact.addEventListener) compact.addEventListener('change', adjustIndex);
+})();

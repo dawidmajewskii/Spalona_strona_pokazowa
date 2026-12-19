@@ -1660,3 +1660,41 @@ a.mapcard { cursor: pointer; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Regulamin – spis obok tekstu, wspólne marginesy z galerią. */
+.rules-page .page-title#hero, #regulamin .reg__wrap { max-width: none; }
+#regulamin .reg__wrap {
+  display: grid;
+  grid-template-columns: minmax(240px, 26%) minmax(0, 810px);
+  gap: clamp(36px, 6vw, 100px);
+}
+.rules-index { align-self: start; color: var(--navy); }
+.rules-index summary { cursor: pointer; font: 500 24px/1.3 var(--serif); padding-bottom: 14px; }
+.rules-index summary::marker { color: var(--navy); font-size: .6em; }
+.rules-index a { display: block; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+.rules-text { min-width: 0; }
+#regulamin .reg-intro { text-align: left; background: none; border: 0; padding: 0; margin-bottom: 26px; }
+#regulamin .reg-intro__title { font: 500 clamp(23px,2.1vw,32px)/1.24 var(--serif); color: var(--navy); text-wrap: pretty; margin-bottom: 14px; }
+#regulamin .reg-intro__title em { color: inherit; font-style: normal; white-space: nowrap; }
+#regulamin .reg-intro p { margin: 0; max-width: none; font-size: 15px; color: #425c77; }
+#regulamin .reg-list { gap: 0; }
+#regulamin .reg-rule { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 20px 0; gap: 16px; }
+#regulamin .reg-rule__n { display: block; width: 40px; min-width: 0; height: auto; padding: 0; color: var(--navy); font: 500 22px/1.2 var(--serif); background: none; box-shadow: none; }
+#regulamin .reg-rule__body p, #regulamin .reg-rule__body b { color: var(--ink); }
+#regulamin .reg-rule--key { background: var(--cream); border-color: var(--gold); padding-inline: 16px; }
+#regulamin .reg-rule:target { border-color: var(--navy); background: #eef4f8; }
+#regulamin .reg-data, #regulamin .reg-cta { background: var(--navy); color: white; box-shadow: none; }
+#regulamin .reg-signoff__team { color: var(--navy); }
+@media (min-width: 961px) and (min-height: 620px) {
+  .rules-index { position: sticky; top: calc(var(--bar) + 24px); }
+}
+@media (max-width: 960px) {
+  #regulamin .reg__wrap { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .rules-index { border-block: 1px solid var(--line); }
+  .rules-index summary { font-size: 21px; padding: 12px 0; }
+}
+@media (max-width: 600px) {
+  #regulamin .reg-rule { gap: 8px; padding-block: 16px; }
+  #regulamin .reg-rule__n { width: 30px; font-size: 18px; line-height: 1.45; }
+  #regulamin .reg-rule--key { padding-inline: 8px; }
+}
