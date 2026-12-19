@@ -11,12 +11,10 @@ const SITE = {
   // Opis łowiska. Pustą listę punktów pomijamy.
   about: {"title":"Pierwsza zasiadka w Spalonej","points":"","description":"Na dnie żwirowni są zarówno twarde miejsca, jak i miękki muł. Przed rozłożeniem zestawów sprawdź mapy głębokości i dna.\n\nNa jednoosobowym stanowisku łowisz sam. Jeśli jedziecie we dwóch, wybierzcie miejsce dla dwóch osób.\n\nMożesz łowić przez całą dobę. Nad wodą obowiązuje strefa ciszy.\n\nSamochodem podjedziesz do stanowiska. Na miejscu masz dostęp do prądu, wody użytkowej, toalet i prysznica z ciepłą wodą.\n\nPrzy głównej bramie znajdziesz pojemniki do segregacji śmieci."},
 
-  // Nagłówek strony głównej: title + accent (złoty dopisek) + lead; panel: zakładka „Nagłówek”.
-  // Ten sam tekst jest wpisany na stałe w index.html (#heroTitle, #heroLead) — popraw oba.
+  // Tytuł i złoty dopisek są też w index.html (#heroTitle) i w zakładce „Nagłówek”.
   hero: {
     title: 'PASJA, NATURA I',
     accent: 'WIELKIE KARPIE',
-    lead: 'Na naszej 33-hektarowej żwirowni możesz łowić karpie i amury przez całą dobę.',
   },
 
   // Kafelki sekcji „Dlaczego my" — jedna lista, w kolejności na stronie (panel: zakładka

@@ -325,7 +325,12 @@
     return fbVideoEmbed(url);
   }
 
-  var PLAY_SVG = '<svg class="newscard__playic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2 16 12l-6 3.8Z"/></svg>';
+  var PLAY_SVG = '<svg class="newscard__playic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.9a1 1 0 0 1 1.52-.85l11.6 7.1a1 1 0 0 1 0 1.7l-11.6 7.1A1 1 0 0 1 7 19.1z"/></svg>';
+
+  function newsKind(n) {
+    if (ytId(n.video) || fbVideoEmbed(n.video)) return 'film';
+    return /^(big\s*fish|konkurs|zawody)\b/i.test(String(n.tag || '').trim()) ? 'konkurs' : 'ogloszenie';
+  }
 
   function newsMediaHTML(n) {
     var video = String(n.video == null ? '' : n.video).trim();
@@ -345,22 +350,24 @@
       var prov = yt ? 'YouTube' : 'Facebook';
       html += '<button class="newscard__play" type="button" data-video="' + esc(video) +
         '" aria-label="Odtwórz film (' + prov + ', serwis zewnętrzny): ' + esc(n.title || 'aktualność') + '">' + PLAY_SVG + '</button>' +
-        '<span class="newscard__extnote" aria-hidden="true">' + prov + ' · załaduje się po kliknięciu</span>';
+        '<span class="newscard__extnote" aria-hidden="true">' + prov + ' · połączenie po kliknięciu</span>';
     }
     return html + '</div>';
   }
 
   function newsCardHTML(n, i) {
-    var iso = isoDate(n.date), pl = plDate(n.date);
+    var iso = isoDate(n.date), pl = plDate(n.date), yt = ytId(n.video);
     // Niepoprawna data = brak <time>; sama karta zostaje, bo treść jest ważniejsza.
-    var meta = (iso ? '<time class="newscard__date" datetime="' + esc(iso) + '">' + esc(pl) + '</time>' : '') +
-      (n.tag ? '<span class="newscard__tag">' + esc(n.tag) + '</span>' : '');
+    var meta = (n.tag ? '<span class="newscard__tag">' + esc(n.tag) + '</span>' : '') +
+      (iso ? '<time class="newscard__date" datetime="' + esc(iso) + '">' + esc(pl) + '</time>' : '');
     return '<article class="newscard reveal"' + delay(i) + '>' +
       newsMediaHTML(n) +
       '<div class="newscard__body">' +
       (meta ? '<p class="newscard__meta">' + meta + '</p>' : '') +
       (n.title ? '<h3 class="newscard__title">' + esc(n.title) + '</h3>' : '') +
       (n.text ? '<p class="newscard__text">' + esc(n.text) + '</p>' : '') +
+      (yt ? '<a class="text newscard__link" href="https://www.youtube.com/watch?v=' + yt +
+        '" target="_blank" rel="noopener noreferrer">Otwórz w YouTube <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>' : '') +
       '</div></article>';
   }
 
@@ -396,8 +403,40 @@
     if (sec) sec.hidden = !list.length;
     if (window.SPAL_toggleNewsLinks) window.SPAL_toggleNewsLinks(D);
     else toggleSectionLinks('aktualnosci', !!list.length);
-    wrap.innerHTML = newsSorted(list).map(newsCardHTML).join('');
-    revealScan(wrap);
+    var sorted = newsSorted(list), filters = $('#newsFilters');
+    function show(kind) {
+      var selected = kind === 'all' ? sorted : sorted.filter(function (n) { return newsKind(n) === kind; });
+      // Usunięcie ramki zatrzymuje film po przełączeniu na inną kategorię.
+      wrap.innerHTML = selected.map(newsCardHTML).join('');
+      // Okładka z opisem obok, jeśli drugi wpis jest tekstowy lub mamy tylko film.
+      var first = wrap.children[0], second = wrap.children[1];
+      wrap.classList.toggle('news--lead', !!(first && first.querySelector('.newscard__media') &&
+        first.querySelector('.newscard__body:not(:empty)') && !(second && second.querySelector('.newscard__media'))));
+      revealScan(wrap);
+    }
+    show('all');
+    if (!filters) return;
+    filters.replaceChildren();
+    var labels = { all: 'Wszystkie', film: 'Filmy', konkurs: 'Konkursy', ogloszenie: 'Ogłoszenia' };
+    var kinds = Object.keys(labels).filter(function (k) {
+      return k === 'all' || sorted.some(function (n) { return newsKind(n) === k; });
+    });
+    filters.hidden = kinds.length < 3;
+    if (filters.hidden) return;
+    kinds.forEach(function (kind) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = labels[kind];
+      button.setAttribute('aria-controls', 'news');
+      button.setAttribute('aria-pressed', String(kind === 'all'));
+      button.addEventListener('click', function () {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        filters.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+        show(kind);
+      });
+      filters.appendChild(button);
+    });
   }
 
   // ---------- Kafelki „Dlaczego my" ----------
@@ -443,8 +482,6 @@
       .filter(function (a) { return a && (a.title || a.desc || a.img); });
     if (!tiles.length) return;
     wrap.innerHTML = tiles.map(cardHTML).join('');
-    // Liczba kafelków dla równych rzędów (styles.css, .cards: --n).
-    wrap.style.setProperty('--n', String(tiles.length));
     revealScan(wrap);
   }
 
@@ -512,7 +549,6 @@
       var accent = hero.accent === 'WIELKIE KARPIE' ? 'wielkie karpie' : esc(hero.accent);
       ht.innerHTML = title + (accent ? ' <i class="ink-gold">' + accent + '</i>' : '');
     }
-    var hl = $('#heroLead'); if (hl && hero.lead) hl.textContent = hero.lead;
 
     // #cards („Dlaczego my") i #offers mają w index.html wpisane
     // na stałe karty z data.js — renderCards() i render oferty niżej je podmieniają.
@@ -769,6 +805,13 @@
     var mode = 0;
     var hint = $('#spotHint');
     var defaultHint = hint.textContent;
+    var narrow = window.matchMedia('(max-width: 719px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)');
+    var marked;
+    function updateHint() {
+      if (mode) hint.textContent = 'Kliknij mapę, żeby ją powiększyć.';
+      else if (!marked) hint.textContent = 'To stanowisko nie ma jeszcze oznaczenia na planie.';
+      else hint.textContent = narrow.matches && hint.dataset.mobileHint || defaultHint;
+    }
     explorer.hidden = hint.hidden = $('.types').hidden = false;
     $('#homeMaps').hidden = true;
     toggle.hidden = $('.arrows').hidden = list.length < 2;
@@ -810,9 +853,8 @@
       $('#people').textContent = s.pax === 1 ? '1 osoba' : '2 osoby';
       $('#forSpot').href = safeUrl(s.url);
       $('#forSpot').setAttribute('aria-label', 'Sprawdź terminy, ' + s.label);
-      var marked = markSpot(current);
-      hint.textContent = mode ? 'Kliknij mapę, żeby ją powiększyć.' :
-        marked ? defaultHint : 'To stanowisko nie ma jeszcze oznaczenia na planie.';
+      marked = markSpot(current);
+      updateHint();
     }
     function schedule() {
       clearTimeout(timer);
@@ -869,18 +911,19 @@
     };
     display(current >= 0 ? current : Math.min(3, list.length - 1));
     var choiceButton = picker(choice);
-    // Przenosimy tę samą listę, aby kolejność Tab zgadzała się z widokiem po obrocie telefonu.
-    var narrow = window.matchMedia('(max-width: 719px)');
     var selector = choiceButton.closest('.picker') || choice;
-    function placeChoice() {
-      var focused = document.activeElement === choiceButton;
+    function updateChoice() {
+      // Na telefonie zostają mapa i strzałki. Lista zachowuje wybór po obrocie ekranu.
+      if (narrow.matches && selector.contains(document.activeElement)) {
+        ($('.arrows:not([hidden]) button', explorer) || $('#forSpot')).focus({ preventScroll: true });
+      }
       picker(choice);
-      if (narrow.matches) explorer.prepend(selector);
-      else caption.after(selector);
-      if (focused) choiceButton.focus({ preventScroll: true });
+      selector.hidden = narrow.matches;
+      caption.hidden = !narrow.matches;
+      updateHint();
     }
-    placeChoice();
-    narrow.addEventListener('change', placeChoice);
+    updateChoice();
+    narrow.addEventListener('change', updateChoice);
     choiceButton.onfocus = choiceButton.onpointerdown = function () { play(false); };
     choice.onchange = function () { choose(choice.selectedIndex); };
     toggle.onclick = function () { play(!playing); };
@@ -946,21 +989,102 @@
     root.style.scrollBehavior = prev;
   }
 
-  // ---------- fasada mapy Google (RODO / PKE: ładowanie wyłącznie po kliknięciu) ----------
+  // Zgoda dotyczy tylko tej mapy i tego wyświetlenia strony.
   function initMapFacade() {
-    var card = $('#mapCard'), btn = $('#mapLoadBtn');
-    if (!card || !btn || card.dataset.mapBound) return;
+    var card = $('#mapCard'), choice = $('#mapChoice'), local = $('#mapLocal');
+    var stage = $('#mapStage'), loading = $('#mapLoading'), tools = $('#mapTools');
+    var btn = $('#mapLoadBtn'), off = $('#mapOff'), copy = $('#mapCopy');
+    var address = $('#mapAddress'), feedback = $('#mapFeedback');
+    if (!card || !choice || !local || !stage || !loading || !tools || !btn || !off ||
+        !copy || !address || !feedback || card.dataset.mapBound) return;
+    var src = card.dataset.mapSrc || '';
+    // Bez poprawnego adresu ramki nadal działa zwykły link do mapy.
+    if (!/^https:\/\/www\.google\.com\/maps\/embed\?(?:origin=mfe&)?pb=.+$/.test(src)) return;
     card.dataset.mapBound = '1';
-    btn.hidden = false;
+    var facade = $('.map-card__facade', card);
+    var frame = null, timer;
+
+    function showChoice() {
+      local.hidden = tools.hidden = true;
+      choice.hidden = false;
+    }
+
+    function removeMap() {
+      clearTimeout(timer);
+      if (frame) frame.remove();
+      frame = null;
+      stage.hidden = off.hidden = true;
+      facade.hidden = false;
+    }
+
+    function showAddress(message) {
+      removeMap();
+      choice.hidden = true;
+      tools.hidden = !message;
+      local.hidden = false;
+      feedback.textContent = message || 'Wpisz adres w swojej nawigacji lub skopiuj go poniżej.';
+      if (!message || card.contains(document.activeElement) || document.activeElement === document.body) {
+        copy.focus({ preventScroll: true });
+      }
+    }
+
+    function unavailable() {
+      if (frame) showAddress('Nie udało się wczytać mapy. Skopiuj adres lub otwórz go w Google Maps.');
+    }
+
+    showChoice();
+    // Po powrocie przyciskiem „Wstecz” przeglądarka może przywrócić cały dokument z pamięci.
+    window.addEventListener('pagehide', function (e) {
+      if (!e.persisted || !frame) return;
+      removeMap();
+      showChoice();
+    });
+    $('#mapDecline').addEventListener('click', function () { showAddress(); });
+    off.addEventListener('click', function () { showAddress(); });
+    $('#mapChange').addEventListener('click', function () {
+      showChoice();
+      btn.focus({ preventScroll: true });
+    });
+    copy.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(address.textContent.trim());
+        feedback.textContent = 'Adres skopiowany. Wklej go w swojej nawigacji.';
+      } catch (e) {
+        if (local.hidden) return;
+        var selection = window.getSelection();
+        if (selection) selection.selectAllChildren(address);
+        feedback.textContent = 'Skopiuj zaznaczony adres i wklej go w nawigacji.';
+      }
+    });
+    document.addEventListener('securitypolicyviolation', function (e) {
+      if (e.disposition === 'enforce' && e.effectiveDirective === 'frame-src' &&
+          /^https:\/\/www\.google\.com(?:\/|$)/.test(e.blockedURI)) unavailable();
+    });
     btn.addEventListener('click', function () {
-      if (card.querySelector('iframe')) return;
-      var src = String(card.getAttribute('data-map-src') || '').trim();
-      if (!/^https:\/\/(?:www\.|maps\.)google\.com\/maps(?:\?|\/embed\?)/i.test(src)) return;
-      var title = card.getAttribute('data-map-title') || 'Dojazd do łowiska Spalona';
-      card.innerHTML = '<iframe class="map-card__frame" tabindex="-1" src="' + esc(src) + '" title="' + esc(title) +
-        '" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-      var fr = card.querySelector('iframe');
-      if (fr) requestAnimationFrame(function () { try { fr.focus(); } catch (e) {} });
+      if (frame || choice.hidden) return;
+      if (navigator.onLine === false) {
+        showAddress('Brak połączenia z internetem. Możesz skopiować adres do nawigacji.');
+        return;
+      }
+      var map = document.createElement('iframe');
+      map.className = 'map-card__frame';
+      map.title = 'Dojazd do łowiska Spalona, ' + address.textContent;
+      map.allowFullscreen = true;
+      map.referrerPolicy = 'strict-origin-when-cross-origin';
+      map.src = src;
+      // Przeglądarka zgłasza load również dla niektórych blokad ramki.
+      // Dlatego link do Google Maps pozostaje dostępny poza nią przez cały czas.
+      map.addEventListener('load', function () {
+        if (frame !== map) return;
+        clearTimeout(timer);
+        loading.hidden = true;
+      }, { once: true });
+      frame = map;
+      facade.hidden = true;
+      stage.hidden = loading.hidden = tools.hidden = off.hidden = false;
+      timer = setTimeout(unavailable, 15000);
+      stage.appendChild(map);
+      map.focus({ preventScroll: true });
     });
   }
 
@@ -969,11 +1093,6 @@
   // aktualności działają na statycznym markupie (#news to stały kontener, karty
   // w nim podmienia renderLanding). Wcześniej wszystko to startowało dopiero po
   // odpowiedzi serwera — przy wolnym łączu menu na telefonie było martwe.
-  function revealAnchor() {
-    if (location.hash === '#dlaczego') $('#dlaczego').open = true;
-  }
-  window.addEventListener('hashchange', revealAnchor);
-  revealAnchor();
   initNav(); initViewer(); initNewsVideo(); initMapFacade();
   // Rok w stopce nie zależy od treści — nie czeka na serwer ani na udany render.
   // W HTML-u stoi rok wpisany na stałe (dla gości i robotów bez JS — puste

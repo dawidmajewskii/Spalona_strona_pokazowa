@@ -26,7 +26,7 @@
   <link rel="preload" href="Fonts/spalona-serif-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="Fonts/spalona-serif-italic-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="Fonts/inter-v4-pl.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261218-ui8" />
+  <link rel="stylesheet" href="styles.css?v=20261219-menu11" />
   <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
   <link rel="icon" type="image/png" sizes="48x48" href="Img/favicon-48.png" />
   <link rel="apple-touch-icon" href="Img/apple-touch-icon.png" />
@@ -121,10 +121,8 @@
       <div class="hero__copy">
         <p class="loc"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Zm-5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg> Spalona, Dolny Śląsk</p>
         <h1 class="hero__title" id="heroTitle">Pasja, natura<br>i <i class="ink-gold">wielkie karpie</i></h1>
-        <p class="hero__lead" id="heroLead">Na naszej 33-hektarowej żwirowni możesz łowić karpie i amury przez całą dobę.</p>
         <div class="hero__actions">
           <a class="js-book btn btn--gold" href="https://rezerwacje.lowisko.spalona.eu/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18"/></svg>Sprawdź terminy</a>
-          <a class="text" href="#stanowiska">Zobacz stanowiska <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
         </div>
       </div>
     </div>
@@ -147,7 +145,7 @@
         <button aria-pressed="false">Twardość dna</button>
       </div>
     </div>
-    <p class="muted" id="spotHint" hidden>Wybierz numer z listy lub na mapie.</p>
+    <p class="muted" id="spotHint" data-mobile-hint="Wybierz numer na mapie, żeby obejrzeć stanowisko przed przyjazdem." hidden>Wybierz numer na mapie lub z listy, żeby obejrzeć stanowisko przed przyjazdem.</p>
     <div class="spot-grid" id="spotExplorer" hidden>
       <div class="plan">
         <div class="lake">
@@ -163,7 +161,7 @@
           <button class="circle" id="rotateSpots" aria-label="Zatrzymaj pokaz stanowisk"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="resume" d="M7 4v16l13-8Z"/></svg></button>
         </div>
         <div class="row choose">
-          <span class="spot-caption" id="spotCaption"></span>
+          <span class="spot-caption" id="spotCaption" hidden></span>
           <select id="stationChoice" aria-label="Wybór stanowiska"></select>
           <div class="arrows">
             <button class="circle" aria-label="Poprzednie stanowisko"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -212,7 +210,6 @@
     <div class="wrap" id="bigfish">
       <div class="records" id="records"></div>
       <div class="catch-grid" id="highlights"></div>
-      <p class="more">Łowimy zgodnie z zasadą „złów i wypuść”. Każda ryba wraca do wody.</p>
     </div>
   </section>
 
@@ -272,8 +269,8 @@
         <a href="regulamin.html" class="text">Przeczytaj regulamin <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </div>
-    <details class="amenities" id="dlaczego">
-      <summary>Co znajdziesz na miejscu?</summary>
+    <section class="amenities" id="dlaczego" aria-labelledby="amenitiesTitle">
+      <h2 id="amenitiesTitle">Co znajdziesz na miejscu?</h2>
       <div class="cards" id="cards">
         <article class="card reveal" style="transition-delay:0ms">
           <span class="card__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg></span>
@@ -326,10 +323,13 @@
           <p class="card__desc">Pojemniki do segregacji śmieci znajdziesz przy głównej bramie.</p>
         </article>
       </div>
-    </details>
+    </section>
   </section>
   <section class="wrap brief" id="aktualnosci" hidden>
-    <h2>Aktualności znad wody</h2>
+    <div class="row brief__head">
+      <h2>Aktualności znad wody</h2>
+      <div id="newsFilters" class="news-filters" role="group" aria-label="Rodzaj aktualności" hidden></div>
+    </div>
     <div class="news" id="news"></div>
   </section>
 
@@ -351,12 +351,33 @@
           <a class="btn btn--ghost" id="contactSms" href="sms:+48535774263"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6"/></svg>Napisz SMS</a>
         </div>
       </div>
-      <div class="map-card" id="mapCard" data-map-src="https://maps.google.com/maps?q=Akacjowa%2089%2C%2059-216%20Spalona&amp;z=16&amp;hl=pl&amp;output=embed" data-map-title="Dojazd do łowiska Spalona, Akacjowa 89">
+      <div class="map-card" id="mapCard" role="region" aria-label="Mapa dojazdu" data-map-src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1sAkacjowa+89,+59-216+Spalona!6i16!3m1!1spl!5m1!1spl">
         <div class="map-card__facade">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Zm-5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg>
           <h3>Mapa dojazdu</h3>
-          <button type="button" class="btn btn--gold" id="mapLoadBtn" hidden>Pokaż mapę Google</button>
-          <p>Po kliknięciu Google otrzyma Twój adres IP i może zapisać pliki cookies. <a href="polityka-prywatnosci.html#uslugi-zewnetrzne">Więcej o prywatności</a></p>
+          <p id="mapAddress">Akacjowa 89, 59-216 Spalona</p>
+          <div id="mapChoice" hidden>
+            <p id="mapNotice">Włączając mapę, zgadzasz się na przekazanie Google swojego adresu IP. Google może też zapisać pliki cookie.</p>
+            <div class="map-card__actions">
+              <button type="button" class="btn btn--gold" id="mapLoadBtn" aria-describedby="mapNotice">Włącz mapę</button>
+              <button type="button" class="btn btn--ghost" id="mapDecline">Tylko adres</button>
+            </div>
+          </div>
+          <div id="mapLocal" hidden>
+            <p role="status" id="mapFeedback"></p>
+            <div class="map-card__actions">
+              <button type="button" class="btn btn--gold" id="mapCopy">Kopiuj adres</button>
+              <button type="button" class="btn btn--ghost" id="mapChange">Zmień wybór</button>
+            </div>
+          </div>
+          <a class="map-card__privacy" href="polityka-prywatnosci.html#uslugi-zewnetrzne">Polityka prywatności i cookies</a>
+        </div>
+        <div class="map-card__stage" id="mapStage" hidden>
+          <span role="status" id="mapLoading">Wczytuję mapę Google…</span>
+        </div>
+        <div class="map-card__tools" id="mapTools">
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Akacjowa+89%2C+59-216+Spalona" target="_blank" rel="noopener noreferrer">Otwórz w Google Maps<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
+          <button type="button" id="mapOff" hidden>Wyłącz mapę</button>
         </div>
       </div>
     </div>
@@ -382,7 +403,7 @@
     </div>
     <div class="wrap footer__bottom">
       <span>© <span id="year">2026</span> Łowisko Spalona</span>
-      <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+      <a href="polityka-prywatnosci.html">Polityka prywatności i cookies</a>
       <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/p/%C5%81owisko-Spalona-Karp-100010311318908/?locale=pl_PL" target="_blank" rel="noopener noreferrer">Facebook</a>
       <span class="footer__credit">Realizacja: <span class="footer__credit-name">Dawid Majewski</span></span>
       <a href="#top">Wróć na górę ↑</a>
@@ -402,11 +423,11 @@
       <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
-  <script src="data.js?v=20261218-mapa2"></script>
-  <script src="store.js?v=20261218-ui8"></script>
+  <script src="data.js?v=20261219-home10b"></script>
+  <script src="store.js?v=20261219-news"></script>
   <script src="lightbox.js?v=20261218-mapa2"></script>
   <script src="mapa.js?v=20261218-mapa4"></script>
   <script src="filters.js?v=20261218-ui8"></script>
-  <script src="app.js?v=20261218-ui8"></script>
+  <script src="app.js?v=20261219-menu11"></script>
 </body>
 </html>
