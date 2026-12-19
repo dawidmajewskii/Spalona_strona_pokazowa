@@ -1,7 +1,7 @@
-// === Łowisko Spalona — strona główna: render treści i animacje ===
-// (karuzela hero jest w hero.js — ta sama stoi też na podstronach)
+// === Łowisko Spalona, strona główna: render treści i animacje ===
 (function () {
   'use strict';
+  var picker = window.SPAL_picker || function (select) { return select; };
 
   // ---------- ikony SVG i pomocniki ----------
   // Elementy SVG ikon dla icon() (siatka 24×24, obrys); klucz = nazwa ikony, np. z pola „icon” w danych.
@@ -69,10 +69,7 @@
     return max > 0 ? max : null;
   }
 
-  // ---------- „Co u nas pływa" — okazy poszczególnych gatunków z galerii ----------
-  // Karta w sekcji „O łowisku" pokazuje po jednym gatunku na slajd. Zawartość
-  // liczona jest na żywo z galerii połowów, więc gdy gospodarz doda w panelu
-  // cięższą rybę, strona główna podmienia okaz sama — bez ruszania kodu.
+  // Największe ryby według gatunku, aktualizowane po zmianie galerii.
   function speciesShowcase() {
     var list = window.SPAL_SHOWCASE_SPECIES || window.SPAL_SPECIES || [];
     return Array.prototype.slice.call(list);
@@ -80,9 +77,7 @@
 
   function fmtKg(w) { var n = Number(w) || 0; return (n % 1 ? n.toFixed(1) : String(n)).replace('.', ',') + ' kg'; }
 
-  // Okaz gatunku: najcięższa ryba, ale wpis ze zdjęciem ma pierwszeństwo —
-  // lepiej pokazać nieco mniejszą rybę niż pustą zaślepkę. Dlatego karta mówi
-  // „Okaz z galerii", a nie „Rekord łowiska" (fillBigfishSlide).
+  // Zachowaj pierwszeństwo wpisów ze zdjęciem przy wyborze okazu.
   function speciesRecord(D, species) {
     var withPhoto = null, any = null;
     (D.gallery || []).forEach(function (g) {
@@ -94,125 +89,123 @@
     return withPhoto || any;
   }
 
-  // Slajd bez połowu z wagą pokazuje samą nazwę gatunku: podpis (.bigfish__meta)
-  // jest pusty i ukryty — tak samo w statycznych slajdach w index.html i w gałęzi
-  // „bez wagi" w fillBigfishSlide. Dawne wypełniacze („Rekord łowiska: wkrótce”,
-  // potem „Zarybiany regularnie”) twierdziły rzeczy, których nikt nie potwierdził.
-  // EDYCJA: szablon tylko dla gatunków bez slajdu w index.html — napis „Co u nas pływa” popraw w obu plikach.
-  function bigfishSlideHTML(sp) {
-    return '<article class="bigfish__slide is-empty" data-species="' + esc(sp) + '">' +
-      '<div class="bigfish__media"><img class="bigfish__img" alt="" hidden loading="lazy" decoding="async" /></div>' +
-      '<div class="bigfish__cap"><p class="bigfish__kicker">Co u nas pływa</p>' +
-      '<p class="bigfish__name">' + esc(sp) + '</p>' +
-      '<p class="bigfish__meta" hidden></p></div></article>';
+  // Na głównej mapy, statuetki, połowy i zdjęcia stanowisk używają tej samej nakładki.
+  var viewer, shots = [], scheduleSpots = function () {};
+  function openShots(list, pos, trigger) {
+    if (!viewer || !list.length) return;
+    shots = list;
+    viewer.open(pos, trigger);
   }
-
-  function fillBigfishSlide(slide, rec) {
-    var img = slide.querySelector('.bigfish__img');
-    var meta = slide.querySelector('.bigfish__meta');
-    var sp = slide.getAttribute('data-species') || '';
-    var src = rec && rec.img ? safeUrl(rec.img) : '';
-    var kg = rec && Number(rec.weight) ? fmtKg(rec.weight) : '';
-
-    if (img) {
-      if (src && src !== '#') {
-        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-        img.alt = sp + (kg ? ' o wadze ' + kg : '') + ' złowiony w Łowisku Spalona';
-        img.hidden = false;
-        slide.classList.remove('is-empty');
-      } else {
-        img.removeAttribute('src'); img.alt = ''; img.hidden = true;
-        slide.classList.add('is-empty');
-      }
-    }
-    if (meta) {
-      // „Okaz z galerii", a nie „Rekord łowiska": speciesRecord woli wpis ze zdjęciem
-      // od cięższego bez zdjęcia, a galeria to nie pełna ewidencja łowiska.
-      // „Łowca:" — forma bez rodzaju, jak w powiększeniu na podstronie galerii.
-      meta.innerHTML = kg
-        ? 'Okaz z galerii: <b>' + esc(kg) + '</b>' + (rec.angler ? '<span class="bigfish__angler">Łowca: ' + esc(rec.angler) + '</span>' : '')
-        : '';
-      meta.hidden = !kg;
-    }
-  }
-
-  var bigfish = null;   // { go, next, prev } — ustawiane przez renderBigfish
-
-  // Slajdy zmieniają się WYŁĄCZNIE ręcznie: kropką albo gestem przeciągnięcia (jak hero
-  // tuż nad kartą). Wcześniej karta sama przewijała gatunki co 5,2 s, a jedynym
-  // „hamulcem" było najechanie kursorem albo fokus — WCAG 2.2.2 (poziom A) wymaga dla
-  // ruchu trwającego ponad 5 s widocznego sposobu zatrzymania, a wstrzymania pod
-  // kursorem nie da się odkryć. Zamiast dokładać do małej karty drugi przycisk pauzy
-  // (jak w hero) — bez automatu: pierwszy gatunek widać od razu, pozostałe są pod kropkami.
-  function renderBigfish(D) {
-    var wrap = $('#bigfish'); if (!wrap) return;
-    var stage = $('#bigfishStage'), dotsWrap = $('#bigfishDots');
-    if (!stage || !dotsWrap) return;
-
-    // Slajdy siedzą w statycznym HTML-u (SEO), ale gdy lista gatunków się zmieni,
-    // dorabiamy brakujące i usuwamy zbędne — kolejność zawsze wg listy.
-    var order = speciesShowcase();
-    if (!order.length) return;
-    var have = {};
-    Array.prototype.forEach.call(stage.querySelectorAll('.bigfish__slide'), function (s) {
-      var sp = s.getAttribute('data-species');
-      if (order.indexOf(sp) === -1) s.remove(); else have[sp] = s;
+  function initViewer() {
+    if (!window.SPAL_Lightbox) return;
+    viewer = SPAL_Lightbox.create({
+      count: function () { return shots.length; },
+      item: function (i) { return shots[i]; },
+      src: function (shot) { return shot && shot.src; },
+      render: function (stage, shot, i, total) {
+        var media = document.createElement('div'), info = document.createElement('div');
+        media.className = 'lightbox__media';
+        info.className = 'lightbox__meta';
+        var image = new Image();
+        image.className = 'lightbox__img' + (shot.map ? ' lightbox__img--map' : '') + (shot.trophy ? ' trophy' : '');
+        image.src = shot.src;
+        image.alt = shot.alt || shot.title;
+        media.append(image);
+        if (shot.plan) shot.plan(media);
+        function line(cls, value) {
+          if (!value) return;
+          var el = document.createElement('p');
+          el.className = cls;
+          el.textContent = value;
+          info.append(el);
+        }
+        line('lightbox__species', shot.sub);
+        line('lightbox__weight lightbox__weight--map', shot.title);
+        line('lightbox__requirement', shot.requirement);
+        line('lightbox__details', shot.details);
+        if (shot.url) {
+          var book = document.createElement('a');
+          book.className = 'lightbox__book';
+          book.href = safeUrl(shot.url);
+          book.target = '_blank';
+          book.rel = 'noopener noreferrer';
+          book.textContent = 'Rezerwuj to stanowisko';
+          info.append(book);
+        }
+        line('lightbox__counter', (i + 1) + ' / ' + total);
+        $('#lbPrev').hidden = $('#lbNext').hidden = total < 2;
+        stage.replaceChildren(media, info);
+      },
+      bg: ['.skip-link', '#site'],
+      onOpen: function () { scheduleSpots(); },
+      onClose: function () { scheduleSpots(); }
     });
-    order.forEach(function (sp) {
-      if (!have[sp]) { stage.insertAdjacentHTML('beforeend', bigfishSlideHTML(sp)); have[sp] = stage.lastElementChild; }
-      stage.appendChild(have[sp]);   // ustaw w kolejności z listy
-      fillBigfishSlide(have[sp], speciesRecord(D, sp));
+    var links = Array.from($('.podium').querySelectorAll('a'));
+    var trophies = links.map(function (a) {
+      return { src: a.href, title: $('img', a).alt, trophy: true };
     });
-
-    var slides = Array.prototype.slice.call(stage.querySelectorAll('.bigfish__slide'));
-    // aria-current: kropki różnią się tylko szerokością i kolorem — bez tego czytnik
-    // ekranu słyszy trzy przyciski i nie wie, który gatunek jest na ekranie
-    // (ten sam zabieg co przy kropkach hero w hero.js).
-    dotsWrap.innerHTML = slides.map(function (s, i) {
-      return '<button type="button" class="bigfish__dot' + (i === 0 ? ' is-active' : '') + '" data-i="' + i +
-        '" aria-label="Pokaż: ' + esc(s.getAttribute('data-species') || '') + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
-    }).join('');
-    var dots = Array.prototype.slice.call(dotsWrap.querySelectorAll('.bigfish__dot'));
-
-    var cur = 0;
-    slides.forEach(function (s, i) { s.classList.toggle('is-active', i === 0); });
-
-    function go(i) {
-      i = (i + slides.length) % slides.length;
-      slides[cur].classList.remove('is-active'); dots[cur].classList.remove('is-active'); dots[cur].removeAttribute('aria-current');
-      cur = i;
-      slides[cur].classList.add('is-active'); dots[cur].classList.add('is-active'); dots[cur].setAttribute('aria-current', 'true');
-    }
-
-    // Nasłuch wiążemy raz, ale slajdy i kropki są przy każdym renderze budowane
-    // od nowa — dlatego sięga po `bigfish`, a nie po domknięcie.
-    bigfish = { go: go, next: function () { go(cur + 1); }, prev: function () { go(cur - 1); } };
-
-    if (!wrap.dataset.bfBound) {
-      wrap.dataset.bfBound = '1';
-      dotsWrap.addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('.bigfish__dot') : null;
-        if (!b || !bigfish) return;
-        bigfish.go(+b.getAttribute('data-i'));
+    links.forEach(function (a, i) {
+      a.setAttribute('aria-haspopup', 'dialog');
+      a.addEventListener('click', function (e) {
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openShots(trophies, i, a);
       });
-      // Gest na całej karcie (także na plakietce i podpisie) — wzór z hero.js: dotyk
-      // zaczęty na przycisku to stuknięcie, liczy się tylko ruch wyraźnie poziomy,
-      // więc pionowe przewijanie strony kciukiem nie zmienia gatunku.
-      var bx = null, by = 0;
-      wrap.addEventListener('touchstart', function (e) {
-        var t = e.target;
-        bx = (e.touches.length > 1 || (t && t.closest && t.closest('a, button'))) ? null : e.touches[0].clientX;
-        by = e.touches[0].clientY;
-      }, { passive: true });
-      wrap.addEventListener('touchend', function (e) {
-        if (bx == null || !bigfish) return;
-        var dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by;
-        bx = null;
-        // EDYCJA: 45 — minimalna długość poziomego gestu w px (jak w hero.js).
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) bigfish.next(); else bigfish.prev(); }
-      }, { passive: true });
-      wrap.addEventListener('touchcancel', function () { bx = null; }, { passive: true });
-    }
+    });
+  }
+
+  function fishingShot(g) {
+    var date = parseDate(g.date);
+    var meta = [g.station ? window.SPAL_stationLabel(g.station) : '',
+      date ? pad2(date.d) + '.' + pad2(date.m) + '.' + date.y : ''].filter(Boolean).join(' · ');
+    return {
+      src: safeUrl(g.img),
+      title: [g.species, Number(g.weight) > 0 ? fmtKg(g.weight) : ''].filter(Boolean).join(' ') || 'Połów',
+      sub: meta, details: g.angler || g.label || ''
+    };
+  }
+
+  function renderBigfish(D) {
+    var section = $('#polowy'), records = $('#records'), grid = $('#highlights');
+    var photos = (D.gallery || []).filter(function (g) { return g && safeUrl(g.img) !== '#'; });
+    var best = speciesShowcase().map(function (sp) {
+      return { name: sp, fish: speciesRecord(D, sp) };
+    }).filter(function (r) { return r.fish && Number(r.fish.weight) > 0; })
+      .sort(function (a, b) { return b.fish.weight - a.fish.weight; });
+    section.hidden = !photos.length && !best.length;
+    records.hidden = !best.length;
+    records.innerHTML = '<h2 id="bigfishHead">Rekordy łowiska</h2>';
+    var recordShots = best.filter(function (r) { return safeUrl(r.fish.img) !== '#'; });
+    best.forEach(function (rec) {
+      var index = recordShots.indexOf(rec);
+      var item = document.createElement(index < 0 ? 'span' : 'button');
+      item.innerHTML = '<b>' + esc(fmtKg(rec.fish.weight)) + '</b>' + esc(rec.name);
+      if (index >= 0) {
+        item.setAttribute('aria-haspopup', 'dialog');
+        item.onclick = function () { openShots(recordShots.map(function (r) { return fishingShot(r.fish); }), index, item); };
+      }
+      records.append(item);
+    });
+    // Największy połów otwiera układ, potem inne stanowisko karpiowe i amur.
+    photos.sort(function (a, b) { return (Number(b.weight) || 0) - (Number(a.weight) || 0); });
+    var picks = [];
+    function pick(g) { if (g && !picks.some(function (p) { return p.img === g.img; }) && picks.length < 3) picks.push(g); }
+    pick(photos[0]);
+    pick(photos.find(function (g) { return g.station && g.station !== picks[0].station && g.species === picks[0].species; }));
+    pick(photos.find(function (g) { return g.species === 'Amur'; }));
+    photos.forEach(pick);
+    var selected = picks.map(fishingShot);
+    grid.replaceChildren();
+    grid.hidden = !selected.length;
+    selected.forEach(function (g, i) {
+      var b = document.createElement('button');
+      b.className = 'catch';
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.innerHTML = '<img loading="lazy" decoding="async" alt="" src="' + esc(g.src) + '">' +
+        '<span><b>' + esc(g.title) + '</b>' + esc(g.sub) + '</span>';
+      b.onclick = function () { openShots(selected, i, b); };
+      grid.append(b);
+    });
   }
 
   // ---------- Aktualności ----------
@@ -502,16 +495,23 @@
 
   // ---------- render strony ----------
   function renderLanding(D) {
+    D = D || {};
     var about = D.about, aboutEl = document.getElementById('aboutContent');
     if (aboutEl && about && typeof about === 'object') {
-      aboutEl.innerHTML = '<h2 class="h2">' + esc(about.title || '') + '</h2><ul class="ticks">' + String(about.points || '').split('\n').filter(function(x){return x.trim();}).map(function(x){return '<li>'+esc(x)+'</li>';}).join('') + '</ul>' + String(about.description || '').split(/\n\s*\n/).map(function(x){return '<p class="lead-muted">'+esc(x)+'</p>';}).join('');
+      var points = String(about.points || '').split('\n').filter(function (x) { return x.trim(); });
+      var paragraphs = String(about.description || '').split(/\n\s*\n/).filter(function (x) { return x.trim(); });
+      aboutEl.innerHTML = '<h2>' + esc(about.title) + '</h2>' +
+        (points.length ? '<ul class="ticks">' + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+        paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     }
-    D = D || {};
     var hero = D.hero || {};
-    // Guardy „&& wartosc": HTML niesie teraz tresc, a JS ma ja NADPISYWAC, nie
-    // kasowac. Bez tego pusta wartosc z panelu wyczyscilaby statyczny naglowek.
-    // Swiadomy koszt: panel nie potrafi juz oproznic tych sekcji do zera.
-    var ht = $('#heroTitle'); if (ht && hero.title) ht.innerHTML = esc(hero.title) + (hero.accent ? ' <span class="ink-gold">' + esc(hero.accent) + '</span>' : '');
+    var ht = $('#heroTitle');
+    if (ht && hero.title) {
+      // Zachowaj łamanie oryginalnego nagłówka i pisownię tekstów wpisanych w panelu.
+      var title = hero.title === 'PASJA, NATURA I' ? 'Pasja, natura<br>i' : esc(hero.title);
+      var accent = hero.accent === 'WIELKIE KARPIE' ? 'wielkie karpie' : esc(hero.accent);
+      ht.innerHTML = title + (accent ? ' <i class="ink-gold">' + accent + '</i>' : '');
+    }
     var hl = $('#heroLead'); if (hl && hero.lead) hl.textContent = hero.lead;
 
     // #cards („Dlaczego my") i #offers mają w index.html wpisane
@@ -542,44 +542,37 @@
     var isStationStat = function (s) { return /stanowisk/i.test(s.label || ''); };
     var isBlank = function (v) { return String(v == null ? '' : v).trim() === ''; };
     var stl = window.SPAL_stations ? window.SPAL_stations(D) : null, nSt = stl ? stl.length : window.SPAL_STATIONS;
-    var statList = (D.stats || []).filter(function (s) {
+    function visibleStat(s) {
+      if (!s) return false;
       var byRecord = kr != null && isRecordStat(s) && isBlank(s.value);
       return s && !(isRecordStat(s) && isBlank(s.value) && kr == null) && !(isStationStat(s) && nSt === 0 && !byRecord);
-    });
+    }
+    var statList = (D.stats || []).filter(visibleStat);
+    if (!statList.length && typeof SITE !== 'undefined') statList = SITE.stats.filter(visibleStat);
+    var statIcons = Array.from(stats.querySelectorAll('svg'));
     if (stats && statList.length) stats.innerHTML = statList.map(function (s, i) {
       // „Stanowisk" — liczba widocznych stanowisk, „Rekord karpia" — patrz wyżej.
       var val = s.value;
       if (kr != null && isRecordStat(s) && isBlank(s.value)) val = kr;
       else if (isStationStat(s) && nSt != null) val = nSt;
-      return '<div class="stat reveal"' + delay(i) + '><div class="stat__num" data-target="' + esc(val) + '" data-suffix="' + esc(s.suffix || '') + '">0</div>' +
-        '<div class="stat__label">' + esc(s.label) + '</div></div>';
+      var txt = String(s.label || ''), unit = s.suffix === 'kg' ? ' kg' : s.suffix;
+      var kind = /powierzch|hektar/i.test(txt) ? 0 : isStationStat(s) ? 1 :
+        /głęb/i.test(txt) ? 2 : /ryb|karp|amur/i.test(txt) ? 3 : i % 4;
+      return '<div class="stat">' + statIcons[kind].outerHTML + '<div><div class="stat__num" data-target="' + esc(val) +
+        '" data-suffix="' + esc(unit) + '">' + esc(val) + esc(unit) + '</div>' +
+        '<div class="stat__label">' + esc(txt) + '</div></div></div>';
     }).join('');
 
-    // Nagłówek sekcji stanowisk: tekst z HTML-u zostaje, dopóki lista ma te same liczby
-    // co data-st-n / data-st-z (lista wbudowana); inne liczby → zdanie z SPAL_stationCopy (store.js).
-    var ctaT = $('#stCtaTitle');
-    if (ctaT && stl && window.SPAL_stationCopy && window.SPAL_stationZones) {
-      var sn = parseInt(ctaT.getAttribute('data-st-n'), 10), sz = parseInt(ctaT.getAttribute('data-st-z'), 10);
-      var zn = window.SPAL_stationZones(stl).length;
-      if (!isNaN(sn) && !isNaN(sz) && (stl.length !== sn || zn !== sz)) ctaT.textContent = window.SPAL_stationCopy(stl.length, zn, 'cta');
-    }
-
-    // Galeria żyje teraz na osobnej podstronie (galeria.html) — na stronie głównej
-    // jest tylko baner-CTA, więc nic tu nie renderujemy.
-
+    initSpots(stl);
     var offers = $('#offers');
-    if (offers && (D.offers || []).length) offers.innerHTML = (D.offers || []).map(function (o, i) {
-      var feats = (o.features || []).map(function (x) { return '<li>' + icon('arrow') + '<span>' + esc(x) + '</span></li>'; }).join('');
-      return '<article class="offer reveal' + (o.featured ? ' offer--hot' : '') + '"' + delay(i) + '>' +
-        (o.badge ? '<span class="offer__badge">' + esc(o.badge) + '</span>' : '') +
-        // Twarda spacja przed półpauzą: „Niedziela – czwartek” nie łamie się jako „Niedziela” / „– czwartek”.
-        '<h3 class="offer__name">' + esc(o.name).replace(/ ([\u2013\u2014]) /g, '\u00a0$1 ') + '</h3>' +
-        '<p class="offer__price"><strong>' + esc(o.price) + '</strong><span>' + esc(o.unit) + '</span></p>' +
-        '<ul class="offer__feats">' + feats + '</ul>' +
-        // EDYCJA: napis przycisku oferty — ten sam stoi w statycznych kartach #offers w index.html.
-        // Prowadzi do systemu rezerwacji (SPAL_BOOKING_URL z data.js), jak każdy „Rezerwuj” na stronie.
-        '<a href="' + esc(safeUrl(window.SPAL_BOOKING_URL || '')) + '" class="js-book btn ' + (o.featured ? 'btn--gold' : 'btn--ghost') +
-          ' offer__btn" target="_blank" rel="noopener noreferrer">Zarezerwuj stanowisko</a></article>';
+    if (offers && (D.offers || []).length) offers.innerHTML = D.offers.map(function (o) {
+      var features = (o.features || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      return '<details class="offer' + (o.featured ? ' offer--hot' : '') + '">' +
+        '<summary><span class="offer__name">' + esc(o.name) +
+        (o.badge ? '<small class="offer__badge">' + esc(o.badge) + '</small>' : '') + '</span>' +
+        '<span class="offer__price"><strong>' + esc(o.price) + '</strong> <small>' + esc(o.unit) + '</small></span></summary>' +
+        '<ul class="offer__feats">' + features + '</ul>' +
+        '<a href="' + esc(safeUrl(window.SPAL_BOOKING_URL)) + '" class="js-book text offer__btn" target="_blank" rel="noopener noreferrer">Zarezerwuj stanowisko ' + icon('arrow') + '</a></details>';
     }).join('');
 
     // Pomocniki SPAL_* (telefon, link tel:, Facebook) żyją w store.js — jedno źródło
@@ -603,14 +596,22 @@
       // telefon nie wybierze. Zostawiamy cyfry, zdejmujemy własny prefiks kraju.
       var tel = window.SPAL_TEL ? window.SPAL_TEL(phone)
         : 'tel:+48' + String(phone || '').replace(/[^\d+]/g, '').replace(/^(\+48|0048)/, '');
+      // SMS i połączenie korzystają z jednego numeru ustawionego w panelu.
+      var sms = $('#contactSms');
+      if (sms) {
+        sms.hidden = !/^tel:\+48\d{9}$/.test(tel);
+        if (sms.hidden) sms.removeAttribute('href');
+        else sms.href = tel.replace(/^tel:/, 'sms:');
+      }
       // Opis numeru i godziny NIE mają zapasu z data.js (w przeciwieństwie do
       // telefonu i adresu): puste pole w panelu to świadome „nie pokazuj". Wcześniej
       // zostawał wtedy pusty <em> albo sam nagłówek „Godziny" bez niczego pod nim.
       var phoneLabel = String(k.phoneLabel == null ? '' : k.phoneLabel).trim();
       var hours = String(k.hours == null ? '' : k.hours).trim();
       contact.innerHTML =
-        '<a class="cline" href="' + esc(safeUrl(tel)) + '"><span class="cline__ic">' + icon('phone') + '</span><span><strong>' + esc(phone) + '</strong>' +
-          (phoneLabel ? '<em>' + esc(phoneLabel) + '</em>' : '') + '</span></a>' +
+        '<div class="cline"><span class="cline__ic">' + icon('phone') + '</span><span>' +
+          '<a href="' + esc(safeUrl(tel)) + '"><strong>' + esc(phone) + '</strong></a>' +
+          (phoneLabel ? '<em>' + esc(phoneLabel) + '</em>' : '') + '</span></div>' +
         // UWAGA: cel trasy w Google Maps jest wpisany na stałe — zmiana adresu w panelu go nie zmienia.
         // EDYCJA: przy zmianie adresu popraw go tutaj, w data.js, w index.html (meta, JSON-LD, kontakt,
         // mapa), w stopkach wszystkich stron, w 404.html i w notatkach zakładki „Kontakt” (admin.js).
@@ -634,7 +635,7 @@
   // ---------- animacje ----------
   var revealObs = null;
   function initReveal() {
-    if (reduce) { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
+    if (reduce || !('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
     if (!revealObs) revealObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -677,24 +678,6 @@
     requestAnimationFrame(step);
   }
 
-  // Przechył 3D za kursorem dla elementów .tilt (w index.html: karta „Co u nas pływa”).
-  // Tylko przy precyzyjnym wskaźniku (jak w gallery.js): na dotyku stuknięcie w kropkę
-  // wysyła zastępczy mousemove i karta zostawała przekrzywiona.
-  function initTilt() {
-    if (reduce || (window.matchMedia && !window.matchMedia('(pointer: fine)').matches)) return;
-    var tilted = null;
-    document.addEventListener('mousemove', function (e) {
-      var card = e.target && e.target.closest ? e.target.closest('.tilt') : null;
-      if (card !== tilted && tilted) { tilted.style.transform = ''; tilted.classList.remove('tilting'); tilted = null; }
-      if (!card) return;
-      tilted = card; card.classList.add('tilting');
-      var r = card.getBoundingClientRect();
-      // EDYCJA: mnożnik 7 = zakres wychylenia 7° (±3,5° od środka); perspektywa 900 px, uniesienie 6 px.
-      var rx = (0.5 - (e.clientY - r.top) / r.height) * 7, ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
-      card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
-    }, { passive: true });
-  }
-
   // ---------- nawigacja: tło po przewinięciu i menu mobilne ----------
   // UWAGA: initNav() ma odpowiedniki w gallery.js, stanowiska.js i regulamin.js — zmieniaj we wszystkich.
   // Ta wersja nie sprawdza null: bez #nav, #navLinks lub #navToggle wyjątek przerwie start całego skryptu.
@@ -711,7 +694,7 @@
       navLinks.classList.toggle('is-open', open);
       navToggle.classList.toggle('is-x', open);
       navToggle.setAttribute('aria-expanded', String(open));
-      // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML czterech stron.
+      // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML stron publicznych.
       navToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
       document.documentElement.classList.toggle('nav-open', open);
     };
@@ -733,8 +716,8 @@
     bar.addEventListener('focusout', function (e) { if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false); });
     // Obrót tabletu albo poszerzenie okna ponad próg hamburgera zamyka menu — inaczej
     // po powrocie strona byłaby zablokowana pod niewidocznym panelem.
-    // UWAGA: 1120px = próg hamburgera w styles.css (@media max-width: 1120px) — zmieniaj razem.
-    var mq = window.matchMedia ? window.matchMedia('(max-width: 1120px)') : null;
+    // UWAGA: 880px = próg hamburgera w styles.css (@media max-width: 880px) — zmieniaj razem.
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
     var onMq = function (ev) { if (!ev.matches && isOpen()) setOpen(false); };
     if (mq && mq.addEventListener) mq.addEventListener('change', onMq); else if (mq && mq.addListener) mq.addListener(onMq);
   }
@@ -758,55 +741,170 @@
     });
   }
 
-  // Mechanika nakładki siedzi w lightbox.js. Scena mapy jest prosta, ale zostaje
-  // tutaj — moduł celowo nie wie nic o modelu danych żadnej z podstron.
-  var maps = [];
-  var mapLb = null;
+  function initSpots(list) {
+    var section = $('#stanowiska'), explorer = $('#spotExplorer');
+    if (!explorer || !viewer) return;
+    var maps = collectMaps($('#homeMaps'));
+    maps.forEach(function (m) { m.map = true; });
+    if (!list || !list.length) {
+      $('#stCtaTitle').textContent = 'Mapy łowiska';
+      document.querySelectorAll('#homeMaps .mapcard').forEach(function (card, i) {
+        card.addEventListener('click', function (e) {
+          if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          openShots(maps, i, card);
+        });
+      });
+      return;
+    }
+    var layer = $('.layer'), layers = Array.from(section.querySelectorAll('.types button'));
+    var choice = $('#stationChoice'), shore = $('#shore'), photo = $('.photo');
+    var requirement = $('#spotRequirement'), caption = $('#spotCaption');
+    var toggle = $('#rotateSpots');
+    var requested = new URLSearchParams(location.search).get('stanowisko');
+    var current = list.findIndex(function (s) { return s.code === requested; });
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var playing = current < 0 && !motion.matches && list.length > 1;
+    var timer, visible = !('IntersectionObserver' in window);
+    var mode = 0;
+    var hint = $('#spotHint');
+    var defaultHint = hint.textContent;
+    explorer.hidden = hint.hidden = $('.types').hidden = false;
+    $('#homeMaps').hidden = true;
+    toggle.hidden = $('.arrows').hidden = list.length < 2;
 
-  function mapStage(stage, m, pos, total) {
-    if (!m) return;
-    stage.innerHTML =
-      '<div class="lightbox__media"><img class="lightbox__img lightbox__img--map" src="' + esc(m.src) + '" alt="' + esc(m.alt) + '" /></div>' +
-      '<div class="lightbox__meta">' +
-        '<p class="lightbox__species">' + esc(m.sub) + '</p>' +
-        '<p class="lightbox__weight lightbox__weight--map">' + esc(m.title) + '</p>' +
-        '<p class="lightbox__counter"><b>' + (pos + 1) + '</b> / ' + total + '</p>' +
-      '</div>';
-  }
-
-  function initMapLightbox() {
-    var grid = $('#homeMaps');
-    // Bez lightbox.js (plik nie doszedł) mapy zostają zwykłymi linkami do
-    // stanowiska.html#mapy — wyjątek tutaj zatrzymałby cały start strony.
-    if (!grid || !window.SPAL_Lightbox) return;
-    maps = collectMaps(grid);
-    if (!maps.length) return;
-
-    mapLb = SPAL_Lightbox.create({
-      count: function () { return maps.length; },
-      item: function (i) { return maps[i] || null; },
-      render: mapStage,
-      src: function (m) { return m && m.src; },
-      bg: ['#site'],
-      // Hero nie przewija się za nakładką. Karuzela żyje w hero.js (wspólnym dla
-      // czterech stron); bez niego SPAL_Hero nie istnieje i nic nie zatrzymujemy.
-      onOpen: function () { if (window.SPAL_Hero) window.SPAL_Hero.stop(); },
-      onClose: function () { if (window.SPAL_Hero) window.SPAL_Hero.start(); },
+    function display(i, animate) {
+      current = (i + list.length) % list.length;
+      var s = list[current], url = s.thumb || s.photos[0];
+      choice.selectedIndex = current;
+      picker(choice);
+      caption.textContent = s.label;
+      requirement.textContent = s.requirement || '';
+      requirement.hidden = !s.requirement;
+      if (s.requirement) $('#forSpot').setAttribute('aria-describedby', requirement.id);
+      else $('#forSpot').removeAttribute('aria-describedby');
+      var old = $('.outgoing', photo);
+      if (old) old.remove();
+      if (animate && !motion.matches && shore.animate && url && !shore.hidden && shore.naturalWidth) {
+        old = shore.cloneNode();
+        old.removeAttribute('id');
+        old.className = 'outgoing';
+        old.alt = '';
+        photo.append(old);
+        old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out' })
+          .onfinish = function () { old.remove(); };
+      }
+      var preview = !url && SPAL_plan.preview(s.code);
+      var noPhoto = $('#noPhoto');
+      shore.hidden = !url;
+      photo.disabled = !url && !preview;
+      noPhoto.hidden = !!url;
+      noPhoto.innerHTML = preview || 'Brak zdjęcia stanowiska';
+      if (url) {
+        if (shore.getAttribute('src') !== url) shore.src = url;
+      } else shore.removeAttribute('src');
+      shore.alt = s.label;
+      photo.setAttribute('aria-label', (url ? 'Powiększ zdjęcie, ' : preview ? 'Pokaż na mapie, ' : 'Brak zdjęcia, ') + s.label);
+      $('#zone').textContent = s.zone;
+      $('#zone').parentElement.hidden = !s.zone;
+      $('#people').textContent = s.pax === 1 ? '1 osoba' : '2 osoby';
+      $('#forSpot').href = safeUrl(s.url);
+      $('#forSpot').setAttribute('aria-label', 'Sprawdź terminy, ' + s.label);
+      var marked = markSpot(current);
+      hint.textContent = mode ? 'Kliknij mapę, żeby ją powiększyć.' :
+        marked ? defaultHint : 'To stanowisko nie ma jeszcze oznaczenia na planie.';
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!playing || !visible || document.hidden || mode || viewer.isOpen()) return;
+      timer = setTimeout(function () { display(current + 1, true); schedule(); }, 3000);
+    }
+    scheduleSpots = schedule;
+    function play(on) {
+      playing = on;
+      toggle.title = on ? 'Zatrzymaj pokaz stanowisk' : 'Wznów pokaz stanowisk';
+      toggle.setAttribute('aria-label', toggle.title);
+      toggle.classList.toggle('paused', !on);
+      $('.info', explorer).setAttribute('aria-live', on ? 'off' : 'polite');
+      schedule();
+    }
+    function choose(i) { play(false); display(i); }
+    function mapMode(i) {
+      mode = i;
+      layers.forEach(function (el, k) { el.setAttribute('aria-pressed', String(k === i)); });
+      layer.hidden = !i;
+      $('.lake').inert = !!i;
+      if (i) {
+        $('img', layer).src = maps[i].src;
+        $('img', layer).alt = maps[i].alt;
+      }
+      display(current);
+      schedule();
+    }
+    list.forEach(function (s, i) {
+      var option = new Option(s.label, i);
+      if (s.requirement) option.dataset.note = s.requirement;
+      choice.add(option);
     });
-
-    // `maps` jest zbierane raz — sekcja #homeMaps w index.html jest statyczna
-    // i renderLanding() jej nie przebudowuje.
-    var links = grid.querySelectorAll('.mapcard');
-    Array.prototype.forEach.call(links, function (a) {
-      a.setAttribute('aria-haspopup', 'dialog');   // z JS — bez skryptu to zwykły link do podstrony
+    var lake = $('.lake');
+    var markSpot = SPAL_plan.mount(lake, list, current, choose, { zoom: false });
+    // Po wejściu klawiaturą na plan zatrzymaj zmianę aktywnego numeru.
+    lake.addEventListener('focusin', function () { if (playing) play(false); });
+    maps[0].plan = function (media) {
+      SPAL_plan.mount(media, list, current, function (i) {
+        viewer.close();
+        if (mode) mapMode(0);
+        choose(i);
+        var target = narrow.matches ? $('.arrows button', explorer) : choiceButton;
+        if (target.closest('[hidden]')) target = $('#forSpot');
+        target.focus({ preventScroll: true });
+        $('.spot-preview').scrollIntoView({ block: 'center' });
+      });
+    };
+    // Gdy na serwerze brakuje kopii 800 px, użyj pełnego zdjęcia.
+    shore.onerror = function () {
+      var s = list[current];
+      if (s.thumb && shore.getAttribute('src') === s.thumb) shore.src = s.photos[0];
+      else { shore.hidden = true; $('#noPhoto').hidden = false; }
+    };
+    display(current >= 0 ? current : Math.min(3, list.length - 1));
+    var choiceButton = picker(choice);
+    // Przenosimy tę samą listę, aby kolejność Tab zgadzała się z widokiem po obrocie telefonu.
+    var narrow = window.matchMedia('(max-width: 719px)');
+    var selector = choiceButton.closest('.picker') || choice;
+    function placeChoice() {
+      var focused = document.activeElement === choiceButton;
+      picker(choice);
+      if (narrow.matches) explorer.prepend(selector);
+      else caption.after(selector);
+      if (focused) choiceButton.focus({ preventScroll: true });
+    }
+    placeChoice();
+    narrow.addEventListener('change', placeChoice);
+    choiceButton.onfocus = choiceButton.onpointerdown = function () { play(false); };
+    choice.onchange = function () { choose(choice.selectedIndex); };
+    toggle.onclick = function () { play(!playing); };
+    explorer.querySelectorAll('.arrows button').forEach(function (el, i) {
+      el.onclick = function () { choose(current + (i ? 1 : -1)); };
     });
-    grid.addEventListener('click', function (e) {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;  // Ctrl/⌘+klik → podstrona
-      var a = e.target.closest ? e.target.closest('.mapcard') : null;
-      if (!a) return;
-      e.preventDefault();
-      mapLb.open(Array.prototype.indexOf.call(links, a), a);
-    });
+    layers.forEach(function (el, i) { el.onclick = function () { mapMode(i); }; });
+    layer.onclick = function () { openShots(maps, mode, layer); };
+    // Nie zmieniaj docelowego stanowiska w trakcie klikania lub przechodzenia klawiaturą.
+    $('#forSpot').onfocus = $('#forSpot').onpointerdown = function () { play(false); };
+    photo.onclick = function () {
+      play(false);
+      var s = list[current];
+      if (!s.photos.length) { openShots(maps, 0, photo); return; }
+      openShots(s.photos.map(function (url) {
+        return { src: url, title: s.label, sub: s.zone, requirement: s.requirement, url: s.url };
+      }), 0, photo);
+    };
+    play(playing);
+    document.addEventListener('visibilitychange', schedule);
+    motion.addEventListener('change', function () { if (motion.matches) play(false); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; schedule(); }).observe(explorer);
+    }
   }
 
   // ---------- poprawka kotwicy po renderze ----------
@@ -858,7 +956,7 @@
       if (card.querySelector('iframe')) return;
       var src = String(card.getAttribute('data-map-src') || '').trim();
       if (!/^https:\/\/(?:www\.|maps\.)google\.com\/maps(?:\?|\/embed\?)/i.test(src)) return;
-      var title = card.getAttribute('data-map-title') || 'Mapa dojazdu — Łowisko Spalona';
+      var title = card.getAttribute('data-map-title') || 'Dojazd do łowiska Spalona';
       card.innerHTML = '<iframe class="map-card__frame" tabindex="-1" src="' + esc(src) + '" title="' + esc(title) +
         '" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
       var fr = card.querySelector('iframe');
@@ -867,12 +965,16 @@
   }
 
   // ---------- start ----------
-  // Od razu, bez czekania na api.php: nawigacja, tilt, lightbox map, fasada mapy i odtwarzacz
+  // Od razu, bez czekania na api.php: nawigacja, lightbox map, fasada mapy i odtwarzacz
   // aktualności działają na statycznym markupie (#news to stały kontener, karty
   // w nim podmienia renderLanding). Wcześniej wszystko to startowało dopiero po
   // odpowiedzi serwera — przy wolnym łączu menu na telefonie było martwe.
-  // Karuzeli hero tu nie ma — startuje sama w hero.js.
-  initNav(); initTilt(); initMapLightbox(); initNewsVideo(); initMapFacade();
+  function revealAnchor() {
+    if (location.hash === '#dlaczego') $('#dlaczego').open = true;
+  }
+  window.addEventListener('hashchange', revealAnchor);
+  revealAnchor();
+  initNav(); initViewer(); initNewsVideo(); initMapFacade();
   // Rok w stopce nie zależy od treści — nie czeka na serwer ani na udany render.
   // W HTML-u stoi rok wpisany na stałe (dla gości i robotów bez JS — puste
   // „© ” wyglądało na błąd); tutaj go tylko aktualizujemy.
@@ -884,7 +986,7 @@
     initReveal();
     var statsSec = $('#liczby');
     if (statsSec) {
-      if (reduce) setStatsFinal();
+      if (reduce || !('IntersectionObserver' in window)) setStatsFinal();
       // EDYCJA: threshold 0.4 — licznik rusza, gdy widać 40% sekcji #liczby.
       else { var so = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { statsSec.querySelectorAll('.stat__num').forEach(animateCount); so.disconnect(); } }); }, { threshold: 0.4 }); so.observe(statsSec); }
     }

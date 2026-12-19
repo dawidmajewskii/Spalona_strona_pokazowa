@@ -43,7 +43,7 @@
         navLinks.classList.toggle('is-open', open);
         navToggle.classList.toggle('is-x', open);
         navToggle.setAttribute('aria-expanded', String(open));
-        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML czterech stron.
+        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML stron publicznych.
         navToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
         document.documentElement.classList.toggle('nav-open', open);
       };
@@ -65,8 +65,8 @@
       bar.addEventListener('focusout', function (e) { if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false); });
       // Obrót tabletu albo poszerzenie okna ponad próg hamburgera zamyka menu — inaczej
       // po powrocie strona byłaby zablokowana pod niewidocznym panelem.
-      // UWAGA: 1120px = próg hamburgera w styles.css (@media max-width: 1120px) — zmieniaj razem.
-      var mq = window.matchMedia ? window.matchMedia('(max-width: 1120px)') : null;
+      // UWAGA: 880px = próg hamburgera w styles.css (@media max-width: 880px) — zmieniaj razem.
+      var mq = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
       var onMq = function (ev) { if (!ev.matches && isOpen()) setOpen(false); };
       if (mq && mq.addEventListener) mq.addEventListener('change', onMq); else if (mq && mq.addListener) mq.addListener(onMq);
     }

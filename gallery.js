@@ -8,6 +8,7 @@
 // ogłaszać się rekordem łowiska.
 (function () {
   'use strict';
+  var picker = window.SPAL_picker || function (select) { return select; };
 
   // Ustalane raz przy starcie: reduce wyłącza animacje (FLIP, tilt, reveal, odliczanie w hero);
   // finePointer ogranicza tilt do precyzyjnego wskaźnika (mysz, gładzik).
@@ -42,7 +43,7 @@
   var MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
   function fmtWeight(w) {
     var n = Number(w);
-    if (!isFinite(n) || n <= 0) return '—';
+    if (!isFinite(n) || n <= 0) return 'brak danych';
     n = Math.round(n * 10) / 10;
     return (n % 1 === 0) ? String(n) : n.toFixed(1).replace('.', ',');
   }
@@ -60,12 +61,12 @@
 
   // ---------- dane ----------
   // EDYCJA: gatunki zmieniaj w data.js (SPAL_SPECIES); ta lista to tylko zapas — trzymaj ją zgodną.
-  // „Karp” obejmuje też „Karp pełnołuski” — ta reguła jest wpisana na sztywno w matchesSpecies().
+  // „Karp” obejmuje też „Karp pełnołuski”, ta reguła jest wpisana na sztywno w matchesSpecies().
   var SPECIES = (window.SPAL_SPECIES || ['Karp', 'Karp pełnołuski', 'Amur']);
   // podpisy liczb w hero (initHeroMeta); gatunek spoza słownika dostaje „najcięższy: …"
   var HEAVIEST_LABEL = { 'Karp': 'najcięższy karp', 'Amur': 'najcięższy amur' };
   var items = [];          // znormalizowane wpisy { img, species, weight, date, angler, station, i }
-  var state = { species: 'all', station: 'all', sort: 'new' };
+  var state = { species: 'all', station: 'all', sort: 'weight' };
   var cards = [];          // trwałe elementy kart (równolegle do items)
   var view = [];           // indeksy (do items) aktualnie WIDOCZNYCH wpisów w kolejności wyświetlania
   var recordIdx = -1;      // indeks najcięższego wpisu w bieżącym filtrze (pieczęć „Big Fish")
@@ -102,7 +103,7 @@
     return items.filter(function (it) { return matchesSpecies(it.species, sp) && matchesStation(it.station, sf); }).length;
   }
   function speciesList() {
-    // chipy = zdefiniowane gatunki, które mają wpisy (trzymamy stały zestaw filtra)
+    // Gatunki z wpisami, niezależnie od wybranego stanowiska.
     return SPECIES.filter(function (s) { return countBySpecies(s) > 0; });
   }
 
@@ -119,7 +120,7 @@
   function stationList() {
     // stanowiska, które mają przynajmniej jeden połów — w kolejności z listy stanowisk (panel,
     // SPAL_stations w store.js; także ukryte — połowy z nich zostają w galerii)
-    var set = {};
+    var set = Object.create(null);
     items.forEach(function (it) { if (it.station != null) set[it.station] = 1; });
     var codes = window.SPAL_stations
       ? window.SPAL_stations(content(), true).map(function (s) { return s.code; })
@@ -172,30 +173,14 @@
       // „Połów bez zdjęcia", a nie „Zdjęcie w przygotowaniu": zdjęcia może nie być
       // celowo (np. łowca nie zgodził się na wizerunek).
       : '<div class="gcard__ph" role="img" aria-label="' + esc('Połów bez zdjęcia' + (alt ? ': ' + alt : '')) + '">' + icon('fish', 40) + '</div>';
-    var tags = (it.species || it.station != null)
-      ? '<div class="gcard__tags">' +
-          (it.species ? '<span class="gcard__species">' + icon('fish', 15) + '<span>' + esc(it.species) + '</span></span>' : '') +
-          (it.station != null ? '<span class="gcard__station">' + icon('pin', 14) + '<span>' + esc(/^\d/.test(String(it.station)) ? 'Stan. ' + it.station : it.station) + '</span></span>' : '') +
-        '</div>'
-      : '';
-    var weight = it.weight > 0 ? '<span class="gcard__weight">' + esc(fmtWeight(it.weight)) + '<i>kg</i></span>' : '';
-    var meta = '<span class="gcard__metaline">' +
-      (it.angler ? '<span class="gcard__angler">' + icon('user', 14) + '<span>' + esc(it.angler) + '</span></span>' : '<span></span>') +
-      (it.date ? '<span class="gcard__date">' + icon('cal', 14) + '<span>' + esc(fmtDateShort(it.date)) + '</span></span>' : '') +
-      '</span>';
+    var title = [it.species, kgText(it)].filter(Boolean).join(' ') || 'Połów';
+    var meta = [it.station ? stationLabel(it.station) : '', fmtDateShort(it.date)].filter(Boolean);
     return '<div class="gcard__frame">' + media +
-      '<span class="gcard__scrim" aria-hidden="true"></span>' + tags +
-      '<span class="gcard__seal" aria-hidden="true">' + icon('trophy', 15) + '<b>Big Fish</b></span>' +
-      // <div>, nie <figcaption>: podpis może być tylko bezpośrednim dzieckiem <figure>,
-      // a tu leży w ramce. Nazwę karty i tak niesie aria-label na <figure>.
-      // stopka tylko wtedy, gdy ma treść — połów z samym zdjęciem (bez wagi, łowcy
-      // i daty) dostawał pusty, ciemny pasek przy dolnej krawędzi zdjęcia
-      ((weight || it.angler || it.date) ? '<div class="gcard__foot">' + weight + meta + '</div>' : '') +
-      '</div>';
+      '<span class="gcard__seal" aria-hidden="true">' + icon('trophy', 15) + ' Big Fish</span>' +
+      '<div class="gcard__foot"><b>' + esc(title) + '</b>' + esc(meta.join(' · ')) +
+      (it.angler ? '<small>' + esc(it.angler) + '</small>' : '') + '</div></div>';
   }
 
-  // Karty powstają RAZ dla wszystkich wpisów; filtr i sortowanie (apply) tylko je przestawiają i ukrywają.
-  // UWAGA: atrybut data-i (indeks w items) czyta openCardLightbox().
   function buildCards() {
     var grid = $('#galGrid');
     grid.innerHTML = '';
@@ -206,7 +191,7 @@
       fig.setAttribute('role', 'button');
       fig.setAttribute('data-i', String(i));
       // „łowca: …", nie „złowił …" — forma bez rodzaju, jak etykieta „Łowca" w powiększeniu
-      var label = [it.species, kgText(it), it.angler ? 'łowca: ' + it.angler : '', fmtDateShort(it.date)].filter(Boolean).join(', ');
+      var label = [it.species, kgText(it), it.station ? stationLabel(it.station) : '', it.angler ? 'łowca: ' + it.angler : '', fmtDateShort(it.date)].filter(Boolean).join(', ');
       fig.setAttribute('aria-label', 'Powiększ: ' + label);
       fig.innerHTML = cardHTML(it);
       grid.appendChild(fig);
@@ -214,138 +199,34 @@
     });
   }
 
-  // ---------- toolbar: chipy + sort ----------
-  function renderChips() {
-    var wrap = $('#galSpecies');
-    var chips = ['all'].concat(speciesList());
-    // liczniki uwzględniają aktywny filtr stanowisk (fasetowo), żeby chip nie obiecywał
-    // wyników, których po połączeniu filtrów nie ma
-    wrap.innerHTML = chips.map(function (sp) {
-      var active = state.species === sp;
-      var label = sp === 'all' ? 'Wszystkie' : sp;
-      var count = sp === 'all'
-        ? items.filter(function (it) { return matchesStation(it.station, state.station); }).length
-        : countBySpecies(sp, state.station);
-      var empty = !active && sp !== 'all' && count === 0;
-      return '<button type="button" class="gal-chip' + (active ? ' is-active' : '') + (empty ? ' is-empty' : '') + '" data-species="' + esc(sp) + '" aria-pressed="' + active + '">' +
-        icon('fish', 15) + '<span>' + esc(label) + '</span><b>' + count + '</b></button>';
-    }).join('');
+  // Liczniki opcji uwzględniają drugi aktywny filtr.
+  function countedOption(label, value, count) {
+    var option = new Option(label, value);
+    option.dataset.count = count;
+    return option;
   }
-
-  // Filtr stanowisk jako WŁASNA lista rozwijana (listbox) — natywnego <select>
-  // nie da się ostylować po rozwinięciu, więc budujemy własny komponent zgodny
-  // z wyglądem strony. Liczniki w opcjach uwzględniają filtr gatunków (fasetowo).
+  function renderSpecies() {
+    var select = $('#galSpecies');
+    select.replaceChildren(countedOption('Wszystkie gatunki', 'all', countBySpecies('all', state.station)));
+    speciesList().forEach(function (sp) {
+      select.add(countedOption(sp, sp, countBySpecies(sp, state.station)));
+    });
+    select.value = state.species;
+    picker(select);
+  }
   function stationLabel(st) {
     if (st === 'all') return 'Wszystkie stanowiska';
-    return /^\d/.test(String(st)) ? 'Stanowisko ' + st : String(st);
+    return window.SPAL_stationLabel(st);
   }
   function renderStationFilter() {
-    var wrap = $('#galStations'); if (!wrap) return;
-    var list = stationList();
-    // ukryj cały pasek stanowisk, gdy żaden połów nie ma przypisanego stanowiska
-    var group = wrap.closest ? wrap.closest('.gal-toolbar__group') : null;
-    if (group) group.hidden = list.length === 0;
-    var allCount = items.filter(function (it) { return matchesSpecies(it.species, state.species); }).length;
-    // id opcji po pozycji (0 = „Wszystkie”), nie po oznaczeniu: id ze spacją (z „Pod Wyspą”)
-    // jest w HTML-u niepoprawne, a wskazuje je aria-activedescendant przycisku.
-    function optHTML(val, count, k) {
-      var active = String(state.station) === String(val);
-      return '<button type="button" role="option" tabindex="-1" class="gal-dd__opt' + (active ? ' is-active' : '') + '"' +
-        ' id="galDDopt-' + k + '" data-station="' + esc(val) + '" aria-selected="' + active + '">' +
-        '<span class="gal-dd__optlbl">' + esc(stationLabel(val)) + '</span><b class="gal-dd__optcount">' + count + '</b></button>';
-    }
-    var optsHTML = optHTML('all', allCount, 0);
-    list.forEach(function (st, k) { optsHTML += optHTML(st, countByStation(st, state.species), k + 1); });
-    wrap.innerHTML =
-      '<div class="gal-dd" id="galStationDD">' +
-        '<button type="button" class="gal-dd__btn" id="galStationBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="galStationPanel">' +
-          icon('pin', 15) + '<span class="gal-dd__val">' + esc(stationLabel(state.station)) + '</span>' +
-          '<svg class="gal-dd__chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
-        '</button>' +
-        '<div class="gal-dd__panel" id="galStationPanel" role="listbox" aria-label="Filtr stanowisk" hidden>' + optsHTML + '</div>' +
-      '</div>';
-  }
-
-  // ---------- sterowanie listą rozwijaną stanowisk ----------
-  // Elementy szukane przy każdym wywołaniu, bo renderStationFilter() podmienia cały markup listy.
-  function ddEls() {
-    var root = $('#galStations');
-    return {
-      dd: root && root.querySelector('.gal-dd'),
-      btn: root && root.querySelector('.gal-dd__btn'),
-      panel: root && root.querySelector('.gal-dd__panel'),
-      opts: root ? [].slice.call(root.querySelectorAll('.gal-dd__opt')) : [],
-    };
-  }
-  // Podświetlenie opcji z klawiatury: focus zostaje na przycisku, opcję wskazuje aria-activedescendant.
-  function ddHighlight(opt) {
-    var e = ddEls();
-    e.opts.forEach(function (o) { o.classList.toggle('is-highlight', o === opt); });
-    if (opt) { if (opt.scrollIntoView) opt.scrollIntoView({ block: 'nearest' }); if (e.btn) e.btn.setAttribute('aria-activedescendant', opt.id || ''); }
-    else if (e.btn) e.btn.removeAttribute('aria-activedescendant');
-  }
-  function ddOpen() {
-    var e = ddEls(); if (!e.dd || e.dd.classList.contains('is-open')) return;
-    e.dd.classList.add('is-open');
-    e.btn.setAttribute('aria-expanded', 'true');
-    e.panel.hidden = false;
-    ddHighlight(e.panel.querySelector('.gal-dd__opt.is-active') || e.opts[0]);
-  }
-  function ddClose(focusBtn) {
-    var e = ddEls(); if (!e.dd || !e.dd.classList.contains('is-open')) return;
-    e.dd.classList.remove('is-open');
-    e.btn.setAttribute('aria-expanded', 'false');
-    e.panel.hidden = true;
-    ddHighlight(null);
-    if (focusBtn && e.btn) e.btn.focus();
-  }
-  function ddMove(dir) {
-    var e = ddEls(); if (!e.opts.length) return;
-    var cur = e.dd.querySelector('.gal-dd__opt.is-highlight');
-    var i = cur ? e.opts.indexOf(cur) : -1;
-    ddHighlight(e.opts[(i + dir + e.opts.length) % e.opts.length]);
-  }
-  function ddSelect(st) {
-    if (String(st) !== String(state.station)) {
-      state.station = st;
-      var e = ddEls();
-      if (e.btn) { var v = e.btn.querySelector('.gal-dd__val'); if (v) v.textContent = stationLabel(st); }
-      e.opts.forEach(function (o) {
-        var on = o.getAttribute('data-station') === String(st);
-        o.classList.toggle('is-active', on); o.setAttribute('aria-selected', String(on));
-      });
-      renderChips();   // odśwież liczniki gatunków pod nowy filtr stanowiska
-      apply(true);
-    }
-    ddClose(true);
-  }
-
-  // EDYCJA: etykiety przycisków sortowania; nowa wartość data-sort wymaga gałęzi w sortedIndexes().
-  function renderSort() {
-    var wrap = $('#galSort');
-    wrap.innerHTML =
-      '<div class="gal-seg" data-sort="' + state.sort + '">' +
-        '<button type="button" class="gal-seg__btn" data-sort="new" aria-pressed="' + (state.sort === 'new') + '">Od najnowszych</button>' +
-        '<button type="button" class="gal-seg__btn" data-sort="weight" aria-pressed="' + (state.sort === 'weight') + '">Największe</button>' +
-        '<span class="gal-seg__pill" aria-hidden="true"></span>' +
-      '</div>';
-    positionPill();
-  }
-
-  // Przesuwa pigułkę pod aktywny przycisk sortowania (mierzy jego szerokość i położenie)
-  // i ustawia aria-pressed; wołana też przy zmianie rozmiaru okna (bind).
-  function positionPill() {
-    var seg = $('#galSort .gal-seg'); if (!seg) return;
-    var active = seg.querySelector('.gal-seg__btn[data-sort="' + state.sort + '"]');
-    var pill = seg.querySelector('.gal-seg__pill');
-    if (!active || !pill) return;
-    pill.style.width = active.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
-    seg.querySelectorAll('.gal-seg__btn').forEach(function (b) {
-      var on = b.getAttribute('data-sort') === state.sort;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', String(on));
+    var select = $('#galStation'), list = stationList();
+    $('#galStationsGroup').hidden = !list.length;
+    select.replaceChildren(countedOption(stationLabel('all'), 'all', countBySpecies(state.species)));
+    list.forEach(function (st) {
+      select.add(countedOption(stationLabel(st), st, countByStation(st, state.species)));
     });
+    select.value = state.station;
+    picker(select);
   }
 
   // ---------- render / FLIP ----------
@@ -439,6 +320,8 @@
     // niemożliwy, bo toolbar leży pod inertem i pod nakładką (z-index 120), ale
     // gdyby filtr dało się zmienić przy otwartym lightboxie — furtką jest lightbox.render().
     view = visibleIdx.slice();
+    grid.dataset.count = String(view.length);
+    $('#galClear').hidden = state.species === 'all' && state.station === 'all' && state.sort === 'weight';
 
     // licznik + stan pusty
     var count = $('#galCount');
@@ -447,8 +330,14 @@
       var word = plural(n, 'połów', 'połowy', 'połowów');
       var parts = [n + ' ' + word];
       if (state.species !== 'all') parts.push(state.species);
-      if (state.station !== 'all') parts.push(/^\d/.test(String(state.station)) ? 'stanowisko ' + state.station : String(state.station));
+      if (state.station !== 'all') parts.push(/^\d/.test(String(state.station)) ? 'stanowisko\u00a0' + state.station : String(state.station));
       count.textContent = parts.join(' · ');
+      if (state.sort === 'new') {
+        var orderInfo = document.createElement('span');
+        orderInfo.className = 'gal-count__order';
+        orderInfo.textContent = 'Od najnowszych';
+        count.append(orderInfo);
+      }
     }
     var empty = $('#galEmpty'); if (empty) empty.hidden = visibleIdx.length > 0;
     $('#galGrid').style.display = visibleIdx.length ? '' : 'none';
@@ -466,11 +355,11 @@
     // odpowiedział w 6 s albo zwrócił błąd, store.js schodzi do data.js (pusta
     // galeria), choć na serwerze połowy mogą być — wtedy nie mówimy „nie ma zdjęć".
     // Bez contentSource (store.js starszy niż ten plik) — komunikat o braku zdjęć.
-    var failed = none && typeof window.contentSource === 'function' && window.contentSource() !== 'server';
+    var failed = none && typeof window.contentSource === 'function' && !['server', 'preview'].includes(window.contentSource());
     // EDYCJA: teksty komunikatu stanu pustego (akapit w #galEmpty w galeria.html).
     var ep = empty && empty.querySelector('p');
     if (ep) {
-      ep.textContent = !none ? 'Brak połowów dla wybranych filtrów.'
+      ep.textContent = !none ? 'Nie znaleźliśmy takich połowów. Spróbuj zmienić filtry.'
         : failed ? 'Nie udało się wczytać galerii. Spróbuj odświeżyć stronę za chwilę.'
         : 'Nie ma tu jeszcze zdjęć połowów.';
     }
@@ -561,60 +450,24 @@
       // sekcję strony, a nie rusza aria-hidden dekoracji w środku (.wave-top).
       // Nakładka #galLightbox leży POZA <main>, więc sama nie trafia pod inert.
       bg: ['.skip-link', '#nav', '#tresc', '.footer'],
-      // Karuzela hero (hero.js) nie przewija się za nakładką — tak jak na stronie
-      // głównej. Bez hero.js SPAL_Hero nie istnieje i nic nie zatrzymujemy.
-      onOpen: function () { if (window.SPAL_Hero) window.SPAL_Hero.stop(); },
-      onClose: function () { if (window.SPAL_Hero) window.SPAL_Hero.start(); },
     });
   }
   function openLightbox(pos, trigger) { if (lightbox) lightbox.open(pos, trigger); }
 
   // ---------- zdarzenia toolbara + siatki ----------
   function bind() {
-    $('#galSpecies').addEventListener('click', function (e) {
-      var b = e.target.closest('.gal-chip'); if (!b) return;
-      var sp = b.getAttribute('data-species'); if (sp === state.species) return;
-      state.species = sp;
-      $('#galSpecies').querySelectorAll('.gal-chip').forEach(function (c) {
-        var on = c.getAttribute('data-species') === sp;
-        c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on));
-      });
-      renderStationFilter();   // odśwież liczniki stanowisk pod nowy filtr gatunku
+    $('#galSpecies').addEventListener('change', function (e) {
+      state.species = e.target.value;
+      renderStationFilter();
       apply(true);
     });
-    var stationsWrap = $('#galStations');
-    if (stationsWrap) {
-      stationsWrap.addEventListener('click', function (e) {
-        var btn = e.target.closest('.gal-dd__btn');
-        if (btn) { var dd = stationsWrap.querySelector('.gal-dd'); if (dd && dd.classList.contains('is-open')) ddClose(); else ddOpen(); return; }
-        var opt = e.target.closest('.gal-dd__opt');
-        if (opt) ddSelect(opt.getAttribute('data-station'));
-      });
-      stationsWrap.addEventListener('keydown', function (e) {
-        var dd = stationsWrap.querySelector('.gal-dd'); if (!dd) return;
-        if (!dd.classList.contains('is-open')) {
-          if (e.target.closest('.gal-dd__btn') && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ddOpen(); }
-          return;
-        }
-        if (e.key === 'Escape') { e.preventDefault(); ddClose(true); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); ddMove(1); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); ddMove(-1); }
-        else if (e.key === 'Home') { e.preventDefault(); ddHighlight(ddEls().opts[0]); }
-        else if (e.key === 'End') { e.preventDefault(); var o = ddEls().opts; ddHighlight(o[o.length - 1]); }
-        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var hl = dd.querySelector('.gal-dd__opt.is-highlight'); if (hl) ddSelect(hl.getAttribute('data-station')); }
-        else if (e.key === 'Tab') { ddClose(false); }
-      });
-      // klik poza listą — zamknij
-      document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#galStations')) ddClose(false);
-      });
-    }
-    $('#galSort').addEventListener('click', function (e) {
-      var b = e.target.closest('.gal-seg__btn'); if (!b) return;
-      var s = b.getAttribute('data-sort'); if (s === state.sort) return;
-      state.sort = s;
-      var seg = $('#galSort .gal-seg'); if (seg) seg.setAttribute('data-sort', s);
-      positionPill();
+    $('#galStation').addEventListener('change', function (e) {
+      state.station = e.target.value;
+      renderSpecies();
+      apply(true);
+    });
+    $('#galSort').addEventListener('change', function (e) {
+      state.sort = e.target.value;
       apply(true);
     });
     var grid = $('#galGrid');
@@ -626,18 +479,17 @@
       var card = e.target.closest('.gcard'); if (!card) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCardLightbox(card); }
     });
-    var reset = $('#galReset');
-    if (reset) reset.addEventListener('click', function () {
-      state.species = 'all';
-      state.station = 'all';
-      renderChips();
+    function reset() {
+      state.species = state.station = 'all';
+      state.sort = $('#galSort').value = 'weight';
+      picker($('#galSort'));
+      renderSpecies();
       renderStationFilter();
       apply(true);
-      // apply() chowa #galEmpty razem z tym przyciskiem — focus spadłby na <body>.
-      // Przenosimy go na pierwszy chip („Wszystkie"), czyli na aktywny już filtr.
-      var chip = $('#galSpecies .gal-chip'); if (chip) chip.focus();
-    });
-    window.addEventListener('resize', positionPill, { passive: true });
+      picker($('#galSpecies')).focus({ preventScroll: true });
+    }
+    $('#galClear').addEventListener('click', reset);
+    $('#galReset').addEventListener('click', reset);
   }
   function openCardLightbox(card) {
     var pos = view.indexOf(+card.getAttribute('data-i'));
@@ -677,7 +529,7 @@
         navLinks.classList.toggle('is-open', open);
         navToggle.classList.toggle('is-x', open);
         navToggle.setAttribute('aria-expanded', String(open));
-        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML czterech stron.
+        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML stron publicznych.
         navToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
         document.documentElement.classList.toggle('nav-open', open);
       };
@@ -699,8 +551,8 @@
       bar.addEventListener('focusout', function (e) { if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false); });
       // Obrót tabletu albo poszerzenie okna ponad próg hamburgera zamyka menu — inaczej
       // po powrocie strona byłaby zablokowana pod niewidocznym panelem.
-      // UWAGA: 1120px = próg hamburgera w styles.css (@media max-width: 1120px) — zmieniaj razem.
-      var mq = window.matchMedia ? window.matchMedia('(max-width: 1120px)') : null;
+      // UWAGA: 880px = próg hamburgera w styles.css (@media max-width: 880px) — zmieniaj razem.
+      var mq = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
       var onMq = function (ev) { if (!ev.matches && isOpen()) setOpen(false); };
       if (mq && mq.addEventListener) mq.addEventListener('change', onMq); else if (mq && mq.addListener) mq.addListener(onMq);
     }
@@ -763,14 +615,12 @@
     if (window.SPAL_toggleNewsLinks) window.SPAL_toggleNewsLinks(content());
     // UWAGA: brak #galSpecies, #galSort lub #galGrid w galeria.html też przerwie render() wyjątkiem.
     normalize();
-    renderChips();
+    renderSpecies();
     renderStationFilter();
     buildCards();
+    $('#galSort').value = state.sort;
+    picker($('#galSort'));
     apply(false);
-    // renderSort PO apply(): pasek filtrów ma w galeria.html [hidden] od startu i odkrywa
-    // go dopiero apply(). positionPill() mierzy przycisk (offsetWidth) — w ukrytym pasku
-    // dostawał 0 i pigułka aktywnego sortowania zostawała niewidoczna do pierwszego kliknięcia.
-    renderSort();
     initReveal();
     initTilt();
     initSticky();

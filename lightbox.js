@@ -222,7 +222,7 @@
     var sx = null, sy = 0;
     box.addEventListener('touchstart', function (e) {
       var t = e.target, vv = window.visualViewport;
-      sx = (e.touches.length > 1 || (t && t.closest && t.closest('a, button')) || (vv && vv.scale > 1.01)) ? null : e.touches[0].clientX;
+      sx = (e.touches.length > 1 || (t && t.closest && t.closest('a, button, .zoomed .plan-pan')) || (vv && vv.scale > 1.01)) ? null : e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
     box.addEventListener('touchend', function (e) {

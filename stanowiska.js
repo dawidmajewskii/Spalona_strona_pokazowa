@@ -6,6 +6,7 @@
 // danego stanowiska. Kliknięcie zdjęcia otwiera lightbox ze wszystkimi ujęciami.
 (function () {
   'use strict';
+  var picker = window.SPAL_picker || function (select) { return select; };
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = !window.matchMedia || window.matchMedia('(pointer: fine)').matches;
@@ -48,12 +49,12 @@
   var ZONES = window.SPAL_ZONES || [];
   var items = [];          // { i, code, label, zone, pax, url, photos[], thumb }
   var cards = [];
-  var state = { zone: 'all' };
+  var state = { zone: '', capacity: '' };
 
   // Zapas na store.js starszy niż moduł SPAL_stations (pamięć przeglądarki, niepełne wgranie):
   // sama lista wbudowana z data.js, bez zmian z panelu.
   function fallbackList() {
-    return (window.SPAL_STATION_LIST || []).map(function (st) {
+    return (window.SPAL_STATION_LIST || []).filter(function (st) { return !st.hidden; }).map(function (st) {
       var code = String(st.code);
       return {
         code: code, label: /^\d/.test(code) ? 'Stanowisko ' + code : code, zone: st.zone, pax: st.pax || 1,
@@ -68,7 +69,7 @@
   function toItems(D) {
     var list = window.SPAL_stations ? window.SPAL_stations(D) : fallbackList();
     return list.map(function (s, i) {
-      return { i: i, code: s.code, label: s.label, zone: s.zone, pax: s.pax, url: s.url, photos: s.photos, thumb: s.thumb };
+      return { i: i, code: s.code, label: s.label, zone: s.zone, pax: s.pax, requirement: s.requirement, url: s.url, photos: s.photos, thumb: s.thumb };
     });
   }
   function normalize() { items = toItems(content()); }
@@ -82,16 +83,8 @@
   function label(it) { return it.label; }
 
   // ---------- budowa kart ----------
-  // sizes dla okładki: zdjęcie 3:2 wypełnia ramkę 4:3 przez object-fit: cover, więc
-  // faktycznie rysuje się o 1/8 szerzej niż ramka (×1,125). Szerokości ramki:
-  // telefon ≤640 px — jedna kolumna (100vw − 48 px, najwyżej 460 px), tablet
-  // ≤1024 px — dwie kolumny (≈50vw − 34 px), komputer — trzy kolumny po ≈357 px.
-  // Zawyżenie na szerokim telefonie wybiera najwyżej pełne 1280 px, czyli to samo co dziś.
-  // Komputer: 400 px zamiast wyliczonych ~402 celowo — Chrome bierze pierwszego
-  // kandydata o gęstości ≥ DPR (sprawdzone), więc przy 404 px ekran 2x pobierałby
-  // 1280 px dla różnicy 1% ostrości; przy 400 px dostaje kopię 800 px.
-  // UWAGA: progi i kolumny pochodzą z .gal-grid w styles.css — po zmianie siatki przelicz COVER_SIZES.
-  var COVER_SIZES = '(max-width: 640px) calc(112.5vw - 54px), (max-width: 1024px) calc(56.25vw - 38px), 400px';
+  // Okładka 800 lub 1280 px zależnie od szerokości kadru i gęstości ekranu.
+  var COVER_SIZES = '(max-width: 620px) 110vw, (max-width: 880px) 65vw, min(40vw,620px)';
 
   function cardHTML(it) {
     var alt = label(it);
@@ -100,27 +93,32 @@
     var srcset = it.thumb
       ? ' srcset="' + esc(it.thumb) + ' 800w, ' + esc(it.photos[0]) + ' 1280w" sizes="' + COVER_SIZES + '"'
       : '';
+    var preview = !it.photos.length && SPAL_plan.preview(it.code);
     var media = it.photos.length
       ? '<img class="gcard__img" src="' + esc(it.photos[0]) + '"' + srcset + ' alt="' + esc(alt) + '" loading="lazy" decoding="async" />'
-      : '<div class="gcard__ph" role="img" aria-label="' + esc(alt + ' — zdjęcie w przygotowaniu') + '">' + icon('pin', 40) + '</div>';
+      : preview || '<div class="gcard__ph" role="img" aria-label="' + esc(alt + ', zdjęcie w przygotowaniu') + '">' + icon('pin', 40) + '</div>';
     var more = it.photos.length > 1
       ? '<span class="scard__count">' + icon('photo', 13) + it.photos.length + '</span>' : '';
-    // Pole pax z listy stanowisk: 2 = karta dostaje plakietkę „dwuosobowe”.
-    var pax = it.pax > 1
-      ? '<span class="scard__pax scard__pax--2">' + icon('users', 13) + 'dwuosobowe</span>'
-      : '<span class="scard__pax">' + icon('user', 13) + 'jednoosobowe</span>';
-    return '<div class="gcard__frame" tabindex="0" role="button" aria-label="' + esc('Powiększ zdjęcia: ' + alt) + '">' + media +
+    var pax = it.pax > 1 ? '2 osoby' : '1 osoba';
+    var mapURL = 'index.html?stanowisko=' + encodeURIComponent(it.code) + '#stanowiska';
+    if (window.SPAL_pageLink) mapURL = window.SPAL_pageLink(mapURL);
+    var note = it.requirement ? '<span class="spot-requirement" id="requirement-' + it.i + '">' + esc(it.requirement) + '</span>' : '';
+    var describedBy = note ? ' aria-describedby="requirement-' + it.i + '"' : '';
+    return '<div class="gcard__frame" tabindex="0" role="button"' + describedBy + ' aria-label="' + esc((preview ? 'Pokaż na mapie, ' : 'Powiększ zdjęcia: ') + alt) + '">' + media +
       '<span class="gcard__scrim" aria-hidden="true"></span>' + more +
+      note +
       // <div>, nie <figcaption>: podpis może być tylko bezpośrednim dzieckiem <figure>,
       // a tu leży w ramce (role="button", nazwę niesie jej aria-label).
       '<div class="gcard__foot gcard__foot--station">' +
         '<span class="scard__num">' + esc(label(it)) + '</span>' +
-        '<span class="scard__zone">' + esc(it.zone) + '</span>' +
+        '<span class="scard__zone">' + esc([it.zone, pax].filter(Boolean).join(' · ')) + '</span>' +
       '</div>' +
       '</div>' +
-      '<div class="scard__meta">' + pax +
-        '<a class="scard__book" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" ' +
-           'aria-label="' + esc('Rezerwuj — ' + alt + NEW_TAB) + '">' +
+      '<div class="scard__meta">' +
+        '<a class="scard__map" href="' + esc(mapURL) + '" aria-label="' + esc('Na mapie, ' + label(it)) + '">' +
+          icon('pin', 17) + 'Na mapie</a>' +
+        '<a class="scard__book" href="' + esc(it.url) + '"' + describedBy + ' target="_blank" rel="noopener noreferrer" ' +
+           'aria-label="' + esc('Rezerwuj: ' + alt + NEW_TAB) + '">' +
           icon('cal', 15) + '<span>Rezerwuj</span>' +
         '</a>' +
       '</div>';
@@ -149,53 +147,46 @@
     var sbar = bar.closest('.st-bar'); if (sbar) sbar.hidden = !items.length;
     var counts = Object.create(null);
     items.forEach(function (it) { counts[it.zone] = (counts[it.zone] || 0) + 1; });
-    // EDYCJA: etykieta „Wszystkie”; kolejność stref wg SPAL_ZONES (data.js), puste strefy są pomijane,
-    // a strefy spoza SPAL_ZONES (wpisane w panelu) dostają przyciski na końcu.
-    var opts = [['all', 'Wszystkie', items.length]].concat(
-      zonesOf(items).map(function (z) { return [z, z, counts[z]]; }));
-    bar.innerHTML = opts.map(function (o) {
-      var on = String(state.zone) === String(o[0]);
-      return '<button type="button" class="gal-seg__btn' + (on ? ' is-active' : '') + '" data-zone="' + esc(o[0]) + '"' +
-        ' aria-pressed="' + on + '">' + esc(o[1]) + '<b class="gal-seg__count">' + o[2] + '</b></button>';
-    }).join('');
+    bar.replaceChildren(new Option('Wszystkie strefy', ''));
+    bar.options[0].dataset.count = items.length;
+    zonesOf(items).forEach(function (zone) {
+      var opt = new Option(zone, zone);
+      opt.dataset.count = counts[zone];
+      bar.add(opt);
+    });
+    bar.value = state.zone;
+    $('#stCapacity').value = state.capacity;
+    picker(bar);
+    picker($('#stCapacity'));
   }
 
-  // Tekst #stEmpty z HTML-u („W tej strefie nie ma stanowisk.”); przy pustej liście — inny niżej.
   var emptyEl = $('#stEmpty'), EMPTY_TXT = emptyEl ? emptyEl.textContent : '';
   function applyFilter() {
     var shown = 0;
     items.forEach(function (it, i) {
-      var show = state.zone === 'all' || it.zone === state.zone;
+      var show = (!state.zone || it.zone === state.zone) && (!state.capacity || it.pax === Number(state.capacity));
       if (cards[i]) cards[i].hidden = !show;
       if (show) shown++;
     });
     if (emptyEl) {
       emptyEl.hidden = shown > 0;
       // EDYCJA: komunikat, gdy w panelu nie zostało żadne widoczne stanowisko.
-      var et = items.length ? EMPTY_TXT : 'Lista stanowisk jest chwilowo niedostępna — wolne miejsca sprawdzisz w systemie rezerwacji.';
+      var et = items.length ? EMPTY_TXT : 'Stanowiska są chwilowo niedostępne. Wolne terminy sprawdzisz w kalendarzu rezerwacji.';
       if (emptyEl.textContent !== et) emptyEl.textContent = et;
     }
     // EDYCJA: tekst licznika (#stCount, na ekranie ukryty — słyszą go czytniki ekranu): cała lista —
-    // „17 stanowisk” (odmiana w SPAL_stationCopy, store.js), zawężona strefą — „5 z 17 stanowisk”.
+    // „23 stanowiska” (odmiana w SPAL_stationCopy, store.js), przy filtrze „5 z 23 stanowisk”.
+    $('#stGrid').dataset.count = String(shown);
+    $('#stClear').hidden = !state.zone && !state.capacity;
     var cnt = $('#stCount');
     if (cnt) cnt.textContent = (shown === items.length)
       ? (window.SPAL_stationCopy ? window.SPAL_stationCopy(items.length, 0, 'count') : items.length + ' stanowisk')
       : shown + ' z ' + items.length + ' stanowisk';
   }
 
-  function setZone(z) {
-    if (String(z) === String(state.zone)) return;
-    state.zone = z;
-    // Przełączamy stan przycisków w miejscu zamiast przebudowywać pasek
-    // (buildZoneBar): nowy innerHTML usuwał właśnie naciśnięty przycisk, więc
-    // focus klawiatury i czytnika ekranu spadał na <body>. Liczniki stref nie
-    // zależą od wybranej strefy, więc nic innego się nie zmienia.
-    var bar = $('#stZones');
-    if (bar) bar.querySelectorAll('[data-zone]').forEach(function (b) {
-      var on = b.getAttribute('data-zone') === String(z);
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
+  function filterStations() {
+    state.zone = $('#stZones').value;
+    state.capacity = $('#stCapacity').value;
     applyFilter();
   }
 
@@ -241,10 +232,13 @@
   // ---------- lightbox: stanowiska (wiele ujęć) oraz mapy ----------
   // Model ujęcia: { src, title, sub, url } — wspólny dla zdjęć stanowisk i map.
   function stationShots(it) {
-    if (!it.photos.length) return [{ src: null, title: label(it), sub: it.zone, url: it.url }];
+    if (!it.photos.length && SPAL_plan.has(it.code)) {
+      return [{ src: MAPS[0].src, isMap: true, title: label(it), sub: it.zone, requirement: it.requirement, url: it.url, selected: it.i }];
+    }
+    if (!it.photos.length) return [{ src: null, title: label(it), sub: it.zone, requirement: it.requirement, url: it.url }];
     return it.photos.map(function (src, k) {
       return {
-        src: src, title: label(it), url: it.url,
+        src: src, title: label(it), url: it.url, requirement: it.requirement,
         sub: it.zone + (it.photos.length > 1 ? ' · ujęcie ' + (k + 1) + '/' + it.photos.length : ''),
       };
     });
@@ -256,7 +250,7 @@
       : '<div class="lightbox__img lightbox__img--ph" role="img" aria-label="Zdjęcie w przygotowaniu">' + icon('pin', 64) + '</div>';
     var book = sh.url
       ? '<a class="lightbox__book" href="' + esc(sh.url) + '" target="_blank" rel="noopener noreferrer" ' +
-           'aria-label="' + esc('Rezerwuj to stanowisko — ' + sh.title + NEW_TAB) + '">' +
+           'aria-label="' + esc('Rezerwuj: ' + sh.title + NEW_TAB) + '">' +
           icon('cal', 16) + '<span>Rezerwuj to stanowisko</span></a>'
       : '';
     return '<div class="lightbox__media">' + media + '</div>' +
@@ -266,6 +260,7 @@
         // waga jak w galerii — stąd mniejszy wariant --map (ten sam co przy mapach na
         // stronie głównej). Pełny rozmiar łamał nazwę na 2–3 wiersze w panelu 340 px.
         '<p class="lightbox__weight lightbox__weight--map">' + esc(sh.title) + '</p>' +
+        '<p class="lightbox__requirement"' + (sh.requirement ? '' : ' hidden') + '>' + esc(sh.requirement) + '</p>' +
         book +
         '<p class="lightbox__counter"><b>' + (pos + 1) + '</b> / ' + total + '</p>' +
       '</div>';
@@ -281,19 +276,39 @@
     lightbox = SPAL_Lightbox.create({
       count: function () { return lbShots.length; },
       item: function (i) { return lbShots[i] || null; },
-      render: function (stage, sh, pos, total) { stage.innerHTML = stageHTML(sh, pos, total); },
+      render: function (stage, sh, pos, total) {
+        stage.innerHTML = stageHTML(sh, pos, total);
+        if (sh.src === MAPS[0].src && items.length) {
+          var mark = SPAL_plan.mount(stage.querySelector('.lightbox__media'), items, sh.selected, function (i) {
+            var it = items[i], meta = stage.querySelector('.lightbox__meta');
+            mark(i);
+            meta.querySelector('.lightbox__weight').textContent = label(it);
+            var note = meta.querySelector('.lightbox__requirement');
+            note.textContent = it.requirement || '';
+            note.hidden = !it.requirement;
+            meta.querySelector('.lightbox__species').textContent = it.zone + ' · ' + (it.pax === 1 ? '1 osoba' : '2 osoby');
+            var book = meta.querySelector('.lightbox__book');
+            if (!book) {
+              book = document.createElement('a');
+              book.className = 'lightbox__book';
+              book.target = '_blank';
+              book.rel = 'noopener noreferrer';
+              meta.insertBefore(book, meta.querySelector('.lightbox__counter'));
+            }
+            book.href = it.url;
+            book.textContent = 'Sprawdź terminy';
+            book.setAttribute('aria-label', 'Sprawdź terminy, ' + label(it) + NEW_TAB);
+          });
+        }
+      },
       src: function (sh) { return sh && sh.src; },
       // Całe <main id="tresc"> zamiast listy sekcji: obejmuje też sekcję CTA
       // rezerwacji i każdą przyszłą sekcję, a nie rusza aria-hidden dekoracji
       // w środku (.wave-top). Nakładka #galLightbox leży POZA <main>.
       bg: ['.skip-link', '#nav', '#tresc', '.footer'],
-      // Karuzela hero (hero.js) nie przewija się za nakładką — tak jak na stronie
-      // głównej. Bez hero.js SPAL_Hero nie istnieje i nic nie zatrzymujemy.
-      onOpen: function () { if (window.SPAL_Hero) window.SPAL_Hero.stop(); },
       // Lista z serwera przyszła przy otwartej nakładce — karty przebudowujemy dopiero teraz.
       // setTimeout: lightbox.js oddaje fokus karcie dopiero po onClose, a rebuild() go przenosi.
       onClose: function () {
-        if (window.SPAL_Hero) window.SPAL_Hero.start();
         if (pendingNext) setTimeout(function () { if (pendingNext) applyItems(pendingNext); }, 0);
       },
     });
@@ -313,9 +328,9 @@
   // klawiatury (role="button", tabindex), której statyczny markup celowo nie ma.
   // UWAGA: te same mapy (pliki, wymiary) stoją też w index.html (#homeMaps) — zmieniaj razem.
   var MAPS = [
-    { src: 'Img/Mapy/mapa-lowiska.webp',       w: 464,  h: 666,  title: 'Mapa łowiska',       sub: 'Poglądowe rozmieszczenie stanowisk na zalewie' },
-    { src: 'Img/Mapy/mapa-glebokosci.webp',    w: 1222, h: 1291, title: 'Mapa głębokości',    sub: 'Głębokości w poszczególnych częściach zalewu' },
-    { src: 'Img/Mapy/mapa-twardosci-dna.webp', w: 1129, h: 1291, title: 'Mapa twardości dna', sub: 'Charakter dna — od miękkiego mułu po twardy grunt' },
+    { src: 'Img/Mapy/mapa-stanowisk-v2.webp',    w: 1588, h: 2560, title: 'Mapa łowiska',       sub: 'Wybierz numer stanowiska na planie' },
+    { src: 'Img/Mapy/mapa-glebokosci.webp',    w: 1222, h: 1291, title: 'Mapa głębokości',    sub: 'Sprawdź, jak głęboko jest przy stanowisku' },
+    { src: 'Img/Mapy/mapa-twardosci-dna.webp', w: 1129, h: 1291, title: 'Mapa twardości dna', sub: 'Zobacz, gdzie jest muł, a gdzie twarde dno' },
   ];
 
   function buildMaps() {
@@ -323,7 +338,7 @@
     wrap.innerHTML = MAPS.map(function (m, i) {
       return '<figure class="mapcard reveal" data-map="' + i + '" tabindex="0" role="button" ' +
         'aria-label="' + esc('Powiększ: ' + m.title) + '">' +
-        '<div class="mapcard__frame"><img class="mapcard__img" src="' + esc(m.src) + '" width="' + m.w + '" height="' + m.h + '" alt="' + esc(m.title + ' — Łowisko Spalona') + '" loading="lazy" decoding="async" /></div>' +
+        '<div class="mapcard__frame"><img class="mapcard__img" src="' + esc(m.src) + '" width="' + m.w + '" height="' + m.h + '" alt="' + esc(m.title + ' | Łowisko Spalona') + '" loading="lazy" decoding="async" /></div>' +
         '<figcaption class="mapcard__cap"><b>' + esc(m.title) + '</b><span>' + esc(m.sub) + '</span></figcaption>' +
         '</figure>';
     }).join('');
@@ -363,9 +378,13 @@
         }
       });
     }
-    var zones = $('#stZones');
-    if (zones) zones.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-zone]'); if (b) setZone(b.getAttribute('data-zone'));
+    $('#stZones').addEventListener('change', filterStations);
+    $('#stCapacity').addEventListener('change', filterStations);
+    $('#stClear').addEventListener('click', function () {
+      $('#stZones').value = $('#stCapacity').value = '';
+      filterStations();
+      picker($('#stCapacity'));
+      picker($('#stZones')).focus({ preventScroll: true });
     });
   }
   function openCardLightbox(card) {
@@ -391,7 +410,7 @@
         navLinks.classList.toggle('is-open', open);
         navToggle.classList.toggle('is-x', open);
         navToggle.setAttribute('aria-expanded', String(open));
-        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML czterech stron.
+        // EDYCJA: etykiety przycisku menu; początkowa stoi też przy #navToggle w HTML stron publicznych.
         navToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
         document.documentElement.classList.toggle('nav-open', open);
       };
@@ -413,8 +432,8 @@
       bar.addEventListener('focusout', function (e) { if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false); });
       // Obrót tabletu albo poszerzenie okna ponad próg hamburgera zamyka menu — inaczej
       // po powrocie strona byłaby zablokowana pod niewidocznym panelem.
-      // UWAGA: 1120px = próg hamburgera w styles.css (@media max-width: 1120px) — zmieniaj razem.
-      var mq = window.matchMedia ? window.matchMedia('(max-width: 1120px)') : null;
+      // UWAGA: 880px = próg hamburgera w styles.css (@media max-width: 880px) — zmieniaj razem.
+      var mq = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
       var onMq = function (ev) { if (!ev.matches && isOpen()) setOpen(false); };
       if (mq && mq.addEventListener) mq.addEventListener('change', onMq); else if (mq && mq.addListener) mq.addListener(onMq);
     }
@@ -498,7 +517,7 @@
     var cip = (first && first.containedInPlace) || { '@id': new URL('./#lowisko', canon).href };
     data.itemListElement = items.map(function (it, k) {
       var name = /^stanowisk/i.test(it.code) ? it.code : 'Stanowisko ' + it.code;
-      var place = { '@type': 'Place', name: name, description: name + ' w strefie „' + it.zone + '” — ' + (it.pax > 1 ? 'dwuosobowe' : 'jednoosobowe') + '.', url: it.url };
+      var place = { '@type': 'Place', name: name, description: name + ' w strefie „' + it.zone + '”, ' + (it.pax > 1 ? 'dwuosobowe' : 'jednoosobowe') + '.', url: it.url };
       if (it.photos[0] && !/^data:/i.test(it.photos[0])) place.image = new URL(it.photos[0], canon).href;
       place.containedInPlace = cip;
       return { '@type': 'ListItem', position: k + 1, item: place };
@@ -563,7 +582,7 @@
         // przechodził Tabem po kartach) wraca na ten sam element nowego wnętrza —
         // inaczej spadłby na <body> i Tab zaczynałby od początku strony.
         var a = document.activeElement;
-        var sel = (a && card.contains(a)) ? (a.classList.contains('scard__book') ? '.scard__book' : '.gcard__frame') : '';
+        var sel = (a && card.contains(a)) ? (a.classList.contains('scard__book') ? '.scard__book' : a.classList.contains('scard__map') ? '.scard__map' : '.gcard__frame') : '';
         card.innerHTML = cardHTML(it);
         if (sel) { var f = card.querySelector(sel); if (f) f.focus(); }
       });
@@ -575,19 +594,19 @@
   // Nowe karty stają od razu, bez animacji wjazdu, a fokus z siatki wraca na ten sam element
   // karty o tym samym oznaczeniu (albo na aktywny przycisk strefy, gdy takiej karty już nie ma).
   function rebuild(old) {
-    var a = document.activeElement, grid = $('#stGrid'), bar = $('#stZones');
+    var a = document.activeElement, grid = $('#stGrid'), bar = picker($('#stZones'));
     var code = null, sel = '', inBar = false;
     if (a && grid && grid.contains(a)) {
       var fig = a.closest('.gcard'), was = fig ? old[+fig.getAttribute('data-i')] : null;
-      if (was) { code = was.code; sel = a.classList.contains('scard__book') ? '.scard__book' : '.gcard__frame'; }
+      if (was) { code = was.code; sel = a.classList.contains('scard__book') ? '.scard__book' : a.classList.contains('scard__map') ? '.scard__map' : '.gcard__frame'; }
     } else if (a && bar && bar.contains(a)) inBar = true;
-    if (state.zone !== 'all' && zonesOf(items).indexOf(state.zone) < 0) state.zone = 'all';
+    if (state.zone && zonesOf(items).indexOf(state.zone) < 0) state.zone = '';
     buildZoneBar();
     buildCards();
     cards.forEach(function (c) { c.classList.add('in', 'is-settled'); });
     var target = null;
     if (code !== null) items.forEach(function (it, i) { if (!target && it.code === code && !cards[i].hidden) target = cards[i].querySelector(sel); });
-    if (!target && (code !== null || inBar) && bar) target = bar.querySelector('.is-active') || bar.querySelector('[data-zone]');
+    if (!target && (code !== null || inBar) && bar) target = bar;
     if (target) target.focus();
     fixHashScroll();
   }
