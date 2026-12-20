@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="https://lowisko.spalona.eu/Img/Spalona_z_lotu_ptaka.jpeg" />
   <link rel="preload" href="Fonts/spalona-serif-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="Fonts/inter-v4-pl.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261220-anim1" />
+  <link rel="stylesheet" href="styles.css?v=20261220-cookies2" />
   <link rel="icon" type="image/png" sizes="48x48" href="Img/favicon-48.png" />
   <link rel="apple-touch-icon" href="Img/apple-touch-icon.png" />
   <title>Polityka prywatności i cookies | Łowisko Spalona</title>
@@ -96,7 +96,10 @@
             <p><b>a) Korzystanie ze strony i logi serwera:</b> podczas wizyty serwer hostingowy zapisuje podstawowe dane techniczne
               (adres IP, data i czas żądania, adres URL, kod odpowiedzi, przeglądarka). Podstawą prawną jest prawnie uzasadniony interes
               Administratora polegający na zapewnieniu bezpieczeństwa i ciągłości działania serwisu (<b>art. 6 ust. 1 lit. f RODO</b>).
-              Logi przechowywane są przez okres wynikający z polityki retencji dostawcy hostingu.</p>
+              W standardowym panelu home.pl administrator ma dostęp do
+              <a href="https://pomoc.home.pl/baza-wiedzy/jak-zbudowane-sa-statystyki" target="_blank" rel="noopener noreferrer">logów HTTP z ostatnich 14 dni</a>,
+              włącznie z dniem bieżącym. Każdego dnia najstarszy dzień znika z zestawienia.
+              Okres ten dotyczy dostępu do logów w panelu i nie określa terminu usunięcia kopii zapasowych.</p>
             <p><b>b) Kontakt telefoniczny, e-mail, SMS i komunikatory:</b> dane podane przy kontakcie (numer telefonu, e-mail, imię,
               treść zapytania) przetwarzane są w celu udzielenia odpowiedzi oraz obsługi rezerwacji (<b>art. 6 ust. 1 lit. b</b> w przypadku działań
               przed zawarciem umowy lub <b>art. 6 ust. 1 lit. f RODO</b> w przypadku bieżącej komunikacji) przez czas trwania korespondencji,
@@ -144,28 +147,62 @@
         <li class="reg-rule reg-rule--key" id="uslugi-zewnetrzne">
           <span class="reg-rule__n">5</span>
           <div class="reg-rule__body">
-            <h2>Pliki cookie i mapa Google</h2>
+            <h2>Pliki cookie, mapa Google i filmy</h2>
             <p>Pliki cookie to niewielkie dane, które przeglądarka zapisuje na urządzeniu. Na publicznych stronach łowiska
               nie ustawiamy własnych cookies reklamowych ani statystycznych. Czcionki i plany stanowisk pobierasz z naszego serwera.</p>
-            <p><b>Mapa dojazdu.</b> Dopiero gdy wybierzesz „Włącz mapę” w sekcji <a href="index.html#mapCard">Dojazd i kontakt</a>,
-              przeglądarka pobierze mapę z Google. Google otrzyma Twój adres IP i informacje o przeglądarce.
-              W zależności od Twoich ustawień może też odczytać lub zapisać pliki cookie.</p>
-            <p><b>Masz wybór.</b> Wybierz „Tylko adres”, żeby skopiować adres bez ładowania mapy.
-              Przyciskiem „Zmień wybór” wrócisz do pytania o zgodę. Jeśli mapa jest już otwarta, wybierz „Wyłącz mapę”.
-              Usuniemy ją z tej strony. Nie zapisujemy Twojego wyboru na kolejną wizytę.
-              Pliki cookie zapisane wcześniej przez Google możesz usunąć w ustawieniach przeglądarki.</p>
-            <p>Linki „Wyznacz trasę” i „Otwórz w Google Maps” prowadzą bezpośrednio do serwisu Google.
-              Przeczytaj <a href="https://policies.google.com/privacy?hl=pl" target="_blank" rel="noopener noreferrer">politykę prywatności Google</a>
-              i sprawdź, <a href="https://policies.google.com/technologies/cookies?hl=pl" target="_blank" rel="noopener noreferrer">jak Google korzysta z cookies</a>.</p>
-            <p><b>Filmy w aktualnościach.</b> Po wybraniu „Odtwórz” przeglądarka łączy się z YouTube
-              (youtube-nocookie.com) lub Facebookiem. Dostawca filmu otrzymuje Twój adres IP i informacje o przeglądarce
-              oraz może korzystać z plików cookie. Włączenie mapy nie uruchamia filmów.</p>
+            <p><b>Twoja zgoda.</b> Żeby pokazać mapę dojazdu lub odtworzyć wskazany film, przekazujemy
+              dostawcy tej usługi Twój adres IP, informacje o przeglądarce i adres naszej witryny.
+              Podstawą przekazania danych jest Twoja dobrowolna zgoda (art. 6 ust. 1 lit. a RODO).
+              O zgodę na zapis i odczyt opcjonalnych danych na urządzeniu pytamy zgodnie z art. 399 i 400
+              Prawa komunikacji elektronicznej. Każdą zgodę możesz wycofać w dowolnym momencie.
+              Nie wpływa to na zgodność z prawem wcześniejszego przetwarzania.</p>
+            <p><b>Mapa dojazdu.</b> Po wybraniu „Akceptuję” mapa Google ładuje się na stronie głównej
+              w sekcji <a href="index.html#mapCard">Dojazd i kontakt</a>, także podczas kolejnych wizyt.
+              Jeśli wybierzesz „Odrzucam” lub zamkniesz pierwsze pytanie bez decyzji, możesz skopiować adres
+              bez połączenia z Google. „Włącz mapę” otwiera okno zgody. Zamknięcie ustawień bez wyboru
+              pozostawia poprzednią decyzję bez zmian.</p>
+            <p><b>Jak zapamiętujemy wybór.</b> Wpis <code>spalona.mapConsent.v2</code> w pamięci przeglądarki
+              (<code>localStorage</code>) służy wyłącznie do zapamiętania i sprawdzenia decyzji o mapie.
+              Zawiera wybór, zakres, wersję komunikatu, datę i termin wygaśnięcia. Obowiązuje przez <b>180 dni</b>
+              od wyboru lub do jego zmiany. Po tym czasie strona usuwa wpis przy następnym odczycie.
+              Gdy zapis jest zablokowany, decyzja działa tylko na otwartej stronie. Nie wysyłamy tego wpisu na serwer.</p>
+            <p><b>Wycofanie zgody na mapę.</b> Wybierz „Wyłącz mapę” lub otwórz „Ustawienia cookies”
+              w stopce i wybierz „Odrzucam”. Mapa zniknie, a nowa decyzja zastąpi poprzednią.</p>
+            <button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Ustawienia cookies</button>
+            <p id="filmy"><b>Filmy w aktualnościach.</b> Przycisk odtwarzania otwiera osobne pytanie.
+              Dopiero „Akceptuję i oglądam” łączy przeglądarkę z YouTube (Google, tryb zwiększonej prywatności)
+              lub Facebookiem (Meta). „Odrzucam” pozostawia samą okładkę. Zgoda obejmuje tylko wybrany film.
+              Przyciskiem „Wyłącz film” usuniesz odtwarzacz i wycofasz zgodę. Informację o dostawcy, czasie zgody
+              i wersji komunikatu przechowujemy wyłącznie przy otwartym odtwarzaczu. Ponowne otwarcie wymaga nowej zgody.</p>
+            <p><b>Co mogą zapisać dostawcy?</b> Zależnie od ustawień przeglądarki i konta dostawcy mogą odczytać
+              własne cookies i zapisać nowe. Mogą też powiązać aktywność z kontem, na którym się logujesz.
+              Poniższe przykłady nie muszą wystąpić przy każdej wizycie. Okresy ich działania są niezależne od 180 dni
+              ważności wyboru na naszej stronie.</p>
+            <p><b>Google i YouTube.</b> Plik <code>NID</code> przechowuje preferencje przez 6 miesięcy
+              od ostatniego użycia usługi, <code>SOCS</code> pamięta wybór dotyczący cookies Google przez 13 miesięcy,
+              a <code>AEC</code> pomaga przeciwdziałać nadużyciom przez 6 miesięcy.
+              W YouTube plik bezpieczeństwa <code>YSC</code> działa do końca sesji przeglądania.
+              Odtwarzacz może też zapisać ustawienia napisów w pamięci lokalnej, która nie ma automatycznego terminu
+              wygaśnięcia. Zobacz <a href="https://policies.google.com/technologies/cookies?hl=pl" target="_blank" rel="noopener noreferrer">cele i okresy działania cookies Google</a>
+              oraz <a href="https://policies.google.com/privacy?hl=pl" target="_blank" rel="noopener noreferrer">politykę prywatności Google</a>.</p>
+            <p><b>Facebook.</b> Meta może wykorzystywać dane do obsługi odtwarzacza, zabezpieczeń, pomiaru oglądalności
+              i reklam. Przykładowy plik reklamowy <code>fr</code> może działać przez 90 dni.
+              Szczegóły znajdziesz w <a href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener noreferrer">zasadach dotyczących cookies Meta</a>
+              i <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">polityce prywatności Meta</a>.</p>
+            <p><b>Ustawienia przeglądarki.</b> W ustawieniach prywatności możesz blokować pliki cookie innych firm,
+              ograniczyć dostęp do pamięci urządzenia oraz usunąć cookies i dane poszczególnych witryn.
+              Wyłączenie mapy lub filmu przerywa połączenie z osadzoną usługą, ale nie usuwa danych zapisanych wcześniej
+              przez dostawcę. Linki „Wyznacz trasę”, „Otwórz w Google Maps” i „Otwórz w YouTube” prowadzą do osobnych serwisów.</p>
             <p><b>Przekazywanie danych.</b> Zewnętrzni dostawcy mapy i filmów to Google Ireland Ltd. / Google LLC oraz Meta Platforms Ireland Ltd. / Meta Platforms Inc.
               Dostawcy ci mogą przekazywać dane poza Europejski Obszar Gospodarczy (USA) w oparciu o decyzję stwierdzającą odpowiedni
               stopień ochrony (EU-US Data Privacy Framework) lub standardowe klauzule umowne (SCC).</p>
             <p><b>Panel administratora.</b> Panel używa sesyjnego pliku cookie do obsługi logowania
               (przy połączeniu HTTPS ma nazwę <code>__Host-spalona_adm</code>). Przeglądanie publicznych podstron łowiska
-              nie wymaga tego pliku. Panel korzysta też z pamięci przeglądarki do zapisywania roboczych wersji treści.</p>
+              nie wymaga tego pliku. Sesja logowania trwa maksymalnie 12 godzin i wygasa po godzinie bezczynności.
+              Panel korzysta też z pamięci przeglądarki do zapisywania roboczych wersji treści.
+              W celu ochrony panelu rejestrujemy zdarzenia administracyjne, czas i skrócony adres IP
+              (art. 6 ust. 1 lit. f RODO). Zachowujemy bieżący i poprzedni plik dziennika.
+              Po przekroczeniu 512 KiB przy kolejnym zapisie plik bieżący zastępuje poprzedni.</p>
           </div>
         </li>
 
@@ -192,7 +229,7 @@
                • wniesienia sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie (art. 21 RODO),<br>
                • wycofania zgody w dowolnym momencie bez wpływu na wcześniejsze przetwarzanie.</p>
             <p>Przysługuje Ci również prawo wniesienia skargi do organu nadzorczego: <b>Prezesa Urzędu Ochrony Danych Osobowych</b>,
-              ul. Stawki 2, 00-193 Warszawa (<a href="https://uodo.gov.pl/" target="_blank" rel="noopener noreferrer">uodo.gov.pl</a>).</p>
+              ul. Stanisława Moniuszki 1A, 00-014 Warszawa (<a href="https://uodo.gov.pl/pl/p/kontakt" target="_blank" rel="noopener noreferrer">kontakt z UODO</a>).</p>
           </div>
         </li>
 
@@ -203,7 +240,7 @@
             <p>Podanie danych osobowych jest dobrowolne, jednak w przypadku rezerwacji lub zapytania kontaktowego jest niezbędne
               do ich realizacji. Dane nie podlegają zautomatyzowanemu podejmowaniu decyzji ani profilowaniu (art. 22 RODO).
               Polityka może być aktualizowana w przypadku zmian w funkcjonowaniu serwisu lub przepisach prawa.
-              Ostatnia aktualizacja <b>19 grudnia 2026 r.</b></p>
+              Ostatnia aktualizacja <b>20 grudnia 2026 r.</b></p>
           </div>
         </li>
 
@@ -243,11 +280,13 @@
     <div class="wrap footer__bottom">
       <span>© <span id="year">2026</span> Łowisko Spalona</span>
       <a href="polityka-prywatnosci.html">Polityka prywatności i cookies</a>
+      <button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Ustawienia cookies</button>
       <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/p/%C5%81owisko-Spalona-Karp-100010311318908/?locale=pl_PL" target="_blank" rel="noopener noreferrer">Facebook</a>
       <span class="footer__credit">Realizacja: <span class="footer__credit-name">Dawid Majewski</span></span>
       <a href="#top">Wróć na górę ↑</a>
     </div>
   </footer>
+  <script src="cookies.js?v=20261220-cookies2"></script>
   <script src="data.js?v=20261219-home10b"></script>
   <script src="store.js?v=20261219-news"></script>
   <script src="regulamin.js?v=20261218-reg1"></script>

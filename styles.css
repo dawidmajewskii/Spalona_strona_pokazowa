@@ -1276,6 +1276,11 @@ html:not(.nav-open) .home .nav:not(.is-solid) .nav__inner { border-bottom: 1px s
 .newscard__body > :is(h3,p) + :is(h3,p) { margin-top: 9px; }
 .newscard__text { color: #415b74; font-size: clamp(15px,1.12vw,18px); white-space: pre-line; max-width: 60ch; }
 .public .newscard__link { color: var(--navy); min-height: 44px; margin: 5px 0 -7px; }
+.public .newscard__stop {
+  display: block; min-height: 44px; margin-bottom: 8px; padding: 6px 16px;
+  color: var(--navy); font-size: 15px; font-weight: 600; border: 1px solid; border-radius: 7px;
+}
+.public .newscard__stop:hover { background: #dae7f0; }
 @media(min-width:881px) {
   /* Okładka najnowszego wpisu obok opisu i krótkiej wiadomości. */
   .news--lead { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); row-gap: 18px; }
@@ -1332,6 +1337,40 @@ html:not(.nav-open) .home .nav:not(.is-solid) .nav__inner { border-bottom: 1px s
 .map-card__tools button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .map-card :focus-visible { outline: 2px solid white; outline-offset: 2px; box-shadow: none; }
 .map-card__frame:focus-visible { outline-offset: -3px; outline-color: var(--navy); }
+
+/* Zgoda na mapę dojazdu */
+html:has(.cookie-dialog[open]) { overflow: hidden; }
+.cookie-dialog:not([open]) { display: none; }
+.cookie-dialog {
+  position: fixed; inset: 0; z-index: 125; margin: auto auto max(16px, env(safe-area-inset-bottom));
+  width: min(510px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 32px);
+  overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 5vw, 30px);
+  background: var(--cream); color: var(--ink); border: none; border-radius: var(--r-lg);
+  box-shadow: 0 12px 60px #061c3259; font-size: 15px; line-height: 1.5;
+}
+.cookie-dialog::backdrop { background: #051d3359; }
+.public .cookie-dialog h2 {
+  display: flex; align-items: center; gap: 10px; padding-right: 28px;
+  font-size: clamp(22px, 6vw, 30px); line-height: 1.2; margin: 0 0 14px;
+}
+.public .cookie-dialog h2 svg { flex: none; width: 1em; height: 1em; color: var(--gold-ink); }
+.public .cookie-close {
+  position: absolute; top: 10px; right: 8px; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%;
+}
+.cookie-close:hover { background: #11406a12; }
+#cookieStatus, #videoStatus { margin: 10px 0 3px; }
+.cookie-dialog a, .public [data-cookie-settings] { text-decoration: underline; text-underline-offset: 3px; }
+.cookie-dialog a { color: var(--navy); font-size: 14px; }
+.public [data-cookie-settings] { min-height: 44px; }
+.cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.public .cookie-actions .btn { padding: 8px 4px; min-height: 48px; }
+.cookie-dialog :is(a, button):focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+.cookie-dialog h2:focus { outline: none; box-shadow: none; }
+#videoTitle { padding-right: 0; }
+@media (max-width: 480px) {
+  .cookie-dialog { font-size: 14px; }
+}
 
 /* Podstrony, filtry i siatki zdjęć */
 .subpage #tresc { padding-top: var(--bar); min-height: calc(100svh - 220px); }
@@ -1584,6 +1623,7 @@ html:not(.nav-open) .home .nav:not(.is-solid) .nav__inner { border-bottom: 1px s
   .footer__inner { align-items: start; }
 }
 @media (max-width: 719px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #mapGrid .mapcard__cap { text-align: center; }
   .home .hero__copy { width: 100%; text-align: center; }
   .home .hero__copy :is(.loc, .hero__actions) { justify-content: center; }
   #spotHint { text-align: center; }
@@ -1593,6 +1633,9 @@ html:not(.nav-open) .home .nav:not(.is-solid) .nav__inner { border-bottom: 1px s
   .brief__head .news-filters { justify-content: center; }
   .public main :is(h1, h2), .rules-index summary { text-align: center; }
   .book-cta .kicker { display: block; text-align: center; }
+  .book-cta__text { min-width: 100%; }
+  .book-cta__btn { margin-inline: auto; }
+  .book-cta__btn > span[aria-hidden="true"] { display: none; }
   .footer__nav { display: none; }
   .tariff > :first-child { text-align: center; }
   .spot-preview :is(.choose, .info) { justify-content: center; text-align: center; }

@@ -342,9 +342,9 @@
     if (thumb) html += '<img class="newscard__img" src="' + esc(thumb) + '" alt="' + esc(n.alt || '') + '" loading="lazy" />';
     if (yt || fb) {
       var prov = yt ? 'YouTube' : 'Facebook';
-      html += '<button class="newscard__play" type="button" data-video="' + esc(video) +
+      html += '<button class="newscard__play" type="button" aria-haspopup="dialog" data-video="' + esc(video) +
         '" aria-label="Odtwórz film (' + prov + ', serwis zewnętrzny): ' + esc(n.title || 'aktualność') + '">' + PLAY_SVG + '</button>' +
-        '<span class="newscard__extnote" aria-hidden="true">' + prov + ' · połączenie po kliknięciu</span>';
+        '<span class="newscard__extnote" aria-hidden="true">' + prov + ' · po wyrażeniu zgody</span>';
     }
     return html + '</div>';
   }
@@ -488,7 +488,14 @@
       // uruchomiony kafelek nie buduje drugiej ramki, która zaczęłaby film od zera.
       if (media.classList.contains('is-playing') || media.querySelector('iframe')) return;
       var src = videoEmbedSrc(btn.getAttribute('data-video') || '');
-      if (!src) return;                       // adres spoza YouTube'a i Facebooka — nic nie osadzamy
+      if (!src || !window.SPAL_requestVideo) return;
+      var provider = ytId(btn.dataset.video) ? 'YouTube' : 'Facebook';
+      window.SPAL_requestVideo(provider, function (receipt) {
+        if (btn.isConnected && !media.classList.contains('is-playing')) play(btn, media, src, receipt);
+      });
+    });
+
+    function play(btn, media, src, receipt) {
       var card = btn.closest('.newscard');
       var t = card ? card.querySelector('.newscard__title') : null;
       var title = (t ? t.textContent : '') || 'Film z łowiska';
@@ -496,10 +503,25 @@
       // Twarde min-height:200px wygrywało z arkuszem i przy szerokości okna ok.
       // 641-880 px ramka była wyższa niż kafelek (.newscard__media ma aspect-ratio
       // 16/9 i overflow:hidden), więc pasek sterowania YouTube'a był ucinany od dołu.
+      var poster = document.createDocumentFragment();
+      while (media.firstChild) poster.appendChild(media.firstChild);
       media.innerHTML = '<iframe class="newscard__frame" tabindex="-1" src="' + esc(src) + '" title="' + esc(title) +
         '" loading="lazy" frameborder="0"' +
         ' allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
       media.classList.add('is-playing');
+      var stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'newscard__stop';
+      stop.textContent = 'Wyłącz film';
+      stop.setAttribute('aria-label', 'Wyłącz film i wycofaj zgodę na odtwarzanie w serwisie ' + receipt.scope);
+      card.querySelector('.newscard__body').prepend(stop);
+      stop.addEventListener('click', function () {
+        media.replaceChildren(poster);
+        media.classList.remove('is-playing');
+        media.removeAttribute('tabindex');
+        stop.remove();
+        btn.focus({ preventScroll: true });
+      });
       // Fokus wędruje do odtwarzacza: przycisk, który go wywołał, właśnie zniknął,
       // więc bez tego klawiatura i czytnik ekranu wróciłyby na początek strony.
       // Dlaczego tak, a nie zwykłe fr.focus() w try/catch: ramka jest cross-origin
@@ -511,13 +533,15 @@
       // strony, więc Tab prowadzi dalej do następnej karty, a nie na jej początek.
       var fr = media.querySelector('iframe');
       if (!fr) return;
+      fr.dataset.consent = JSON.stringify(receipt);
       requestAnimationFrame(function () {
+        if (!fr.isConnected) return;
         try { fr.focus(); } catch (err) {}
         if (document.activeElement === fr) return;
         media.setAttribute('tabindex', '-1');
         try { media.focus(); } catch (err2) {}
       });
-    });
+    }
   }
 
   // ---------- render strony ----------
@@ -1002,13 +1026,13 @@
     root.style.scrollBehavior = prev;
   }
 
-  // Zgoda dotyczy tylko tej mapy i tego wyświetlenia strony.
   function initMapFacade() {
-    var card = $('#mapCard'), choice = $('#mapChoice'), local = $('#mapLocal');
+    var consent = window.SPAL_mapConsent;
+    var card = $('#mapCard'), change = $('#mapChange'), local = $('#mapLocal');
     var stage = $('#mapStage'), loading = $('#mapLoading'), tools = $('#mapTools');
-    var btn = $('#mapLoadBtn'), off = $('#mapOff'), copy = $('#mapCopy');
+    var off = $('#mapOff'), copy = $('#mapCopy');
     var address = $('#mapAddress'), feedback = $('#mapFeedback');
-    if (!card || !choice || !local || !stage || !loading || !tools || !btn || !off ||
+    if (!consent || !card || !change || !local || !stage || !loading || !tools || !off ||
         !copy || !address || !feedback || card.dataset.mapBound) return;
     var src = card.dataset.mapSrc || '';
     // Bez poprawnego adresu ramki nadal działa zwykły link do mapy.
@@ -1016,11 +1040,6 @@
     card.dataset.mapBound = '1';
     var facade = $('.map-card__facade', card);
     var frame = null, timer;
-
-    function showChoice() {
-      local.hidden = tools.hidden = true;
-      choice.hidden = false;
-    }
 
     function removeMap() {
       clearTimeout(timer);
@@ -1032,31 +1051,19 @@
 
     function showAddress(message) {
       removeMap();
-      choice.hidden = true;
-      tools.hidden = !message;
       local.hidden = false;
+      change.textContent = message ? 'Spróbuj ponownie' : 'Włącz mapę';
       feedback.textContent = message || 'Wpisz adres w swojej nawigacji lub skopiuj go poniżej.';
-      if (!message || card.contains(document.activeElement) || document.activeElement === document.body) {
-        copy.focus({ preventScroll: true });
-      }
     }
 
     function unavailable() {
       if (frame) showAddress('Nie udało się wczytać mapy. Skopiuj adres lub otwórz go w Google Maps.');
     }
 
-    showChoice();
-    // Po powrocie przyciskiem „Wstecz” przeglądarka może przywrócić cały dokument z pamięci.
-    window.addEventListener('pagehide', function (e) {
-      if (!e.persisted || !frame) return;
-      removeMap();
-      showChoice();
-    });
-    $('#mapDecline').addEventListener('click', function () { showAddress(); });
-    off.addEventListener('click', function () { showAddress(); });
-    $('#mapChange').addEventListener('click', function () {
-      showChoice();
-      btn.focus({ preventScroll: true });
+    off.addEventListener('click', function () { consent.choose(false); });
+    change.addEventListener('click', function () {
+      if (consent.value()) applyChoice();
+      else consent.open();
     });
     copy.addEventListener('click', async function () {
       try {
@@ -1073,8 +1080,8 @@
       if (e.disposition === 'enforce' && e.effectiveDirective === 'frame-src' &&
           /^https:\/\/www\.google\.com(?:\/|$)/.test(e.blockedURI)) unavailable();
     });
-    btn.addEventListener('click', function () {
-      if (frame || choice.hidden) return;
+    function loadMap() {
+      if (frame) return;
       if (navigator.onLine === false) {
         showAddress('Brak połączenia z internetem. Możesz skopiować adres do nawigacji.');
         return;
@@ -1094,11 +1101,20 @@
       }, { once: true });
       frame = map;
       facade.hidden = true;
-      stage.hidden = loading.hidden = tools.hidden = off.hidden = false;
+      stage.hidden = loading.hidden = off.hidden = false;
       timer = setTimeout(unavailable, 15000);
       stage.appendChild(map);
-      map.focus({ preventScroll: true });
-    });
+    }
+
+    function applyChoice() {
+      var focusedHere = card.contains(document.activeElement);
+      if (consent.value() === true) loadMap();
+      else showAddress();
+      if (focusedHere) (frame || copy).focus({ preventScroll: true });
+    }
+
+    window.addEventListener('spalona:map-consent', applyChoice);
+    applyChoice();
   }
 
   // ---------- start ----------

@@ -26,7 +26,7 @@
   <link rel="preload" href="Fonts/spalona-serif-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="Fonts/spalona-serif-italic-v3-pl.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="Fonts/inter-v4-pl.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261220-stanowiska-center" />
+  <link rel="stylesheet" href="styles.css?v=20261220-cookies2" />
   <link rel="icon" type="image/png" sizes="48x48" href="Img/favicon-48.png" />
   <link rel="apple-touch-icon" href="Img/apple-touch-icon.png" />
   <title>Łowisko karpiowe Spalona „Strefa Ciszy” | Dolny Śląsk</title>
@@ -356,18 +356,11 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Zm-5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg>
           <h3>Mapa dojazdu</h3>
           <p id="mapAddress">Akacjowa 89, 59-216 Spalona</p>
-          <div id="mapChoice" hidden>
-            <p id="mapNotice">Włączając mapę, zgadzasz się na przekazanie Google swojego adresu IP. Google może też zapisać pliki cookie.</p>
-            <div class="map-card__actions">
-              <button type="button" class="btn btn--gold" id="mapLoadBtn" aria-describedby="mapNotice">Włącz mapę</button>
-              <button type="button" class="btn btn--ghost" id="mapDecline">Tylko adres</button>
-            </div>
-          </div>
           <div id="mapLocal" hidden>
             <p role="status" id="mapFeedback"></p>
             <div class="map-card__actions">
               <button type="button" class="btn btn--gold" id="mapCopy">Kopiuj adres</button>
-              <button type="button" class="btn btn--ghost" id="mapChange">Zmień wybór</button>
+              <button type="button" class="btn btn--ghost" id="mapChange">Włącz mapę</button>
             </div>
           </div>
           <a class="map-card__privacy" href="polityka-prywatnosci.html#uslugi-zewnetrzne">Polityka prywatności i cookies</a>
@@ -404,6 +397,7 @@
     <div class="wrap footer__bottom">
       <span>© <span id="year">2026</span> Łowisko Spalona</span>
       <a href="polityka-prywatnosci.html">Polityka prywatności i cookies</a>
+      <button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Ustawienia cookies</button>
       <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/p/%C5%81owisko-Spalona-Karp-100010311318908/?locale=pl_PL" target="_blank" rel="noopener noreferrer">Facebook</a>
       <span class="footer__credit">Realizacja: <span class="footer__credit-name">Dawid Majewski</span></span>
       <a href="#top">Wróć na górę ↑</a>
@@ -423,11 +417,12 @@
       <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
+  <script src="cookies.js?v=20261220-cookies2"></script>
   <script src="data.js?v=20261219-home10b"></script>
   <script src="store.js?v=20261219-news"></script>
   <script src="lightbox.js?v=20261218-mapa2"></script>
   <script src="mapa.js?v=20261218-mapa4"></script>
   <script src="filters.js?v=20261218-ui8"></script>
-  <script src="app.js?v=20261220-stanowisko-mobile"></script>
+  <script src="app.js?v=20261220-cookies2"></script>
 </body>
 </html>
