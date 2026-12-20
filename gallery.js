@@ -10,7 +10,7 @@
   'use strict';
   var picker = window.SPAL_picker || function (select) { return select; };
 
-  // Ustalane raz przy starcie: reduce wyłącza animacje (FLIP, tilt, reveal, odliczanie w hero);
+  // Ustalane raz przy starcie: reduce wyłącza animacje (FLIP, tilt);
   // finePointer ogranicza tilt do precyzyjnego wskaźnika (mysz, gładzik).
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = !window.matchMedia || window.matchMedia('(pointer: fine)').matches;
@@ -186,7 +186,7 @@
     grid.innerHTML = '';
     cards = items.map(function (it, i) {
       var fig = document.createElement('figure');
-      fig.className = 'gcard tilt reveal';
+      fig.className = 'gcard tilt';
       fig.setAttribute('tabindex', '0');
       fig.setAttribute('role', 'button');
       fig.setAttribute('data-i', String(i));
@@ -384,29 +384,6 @@
     }, { passive: true });
   }
 
-  // ---------- reveal ----------
-  function initReveal() {
-    var els = document.querySelectorAll('.reveal:not(.in)');
-    if (reduce || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
-    var i = 0;
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        el.classList.add('in');
-        obs.unobserve(el);
-        // Jak w app.js: po animacji (800 ms + opóźnienie kaskady) zdejmujemy inline
-        // transition-delay i nadajemy is-settled, żeby CSS oddał kartom szybkie
-        // przejście transformu — inaczej tilt 3D goni kursor z 800 ms bezwładności.
-        // UWAGA: 900 ms musi przekraczać przejście .reveal w styles.css (0,8 s) — zmieniaj razem.
-        setTimeout(function () { el.style.transitionDelay = ''; el.classList.add('is-settled'); }, 900 + (parseInt(el.style.transitionDelay, 10) || 0));
-      });
-    }, { rootMargin: '0px 0px -6% 0px' });
-    // EDYCJA: kaskada wjazdu — 60 ms na kolejny element .reveal, najwyżej 540 ms;
-    // moment wjazdu ustala rootMargin obserwatora wyżej.
-    els.forEach(function (el) { el.style.transitionDelay = (Math.min(i++, 9) * 60) + 'ms'; obs.observe(el); });
-  }
-
   // ---------- lightbox ----------
   function stageHTML(it, pos, total) {
     var isRec = it.i === recordIdx;
@@ -571,7 +548,7 @@
     // obejmuje pełnołuskie (matchesSpecies, jak filtr „Karp" i kafelek „Rekord karpia"
     // na stronie głównej), więc „Karp pełnołuski" nie ma osobnej liczby — byłaby
     // albo taka sama, albo sprzeczna z „najcięższym karpiem".
-    var stats = ['<div class="gal-stat"><span class="gal-stat__value" data-count="' + total + '">0</span>' +
+    var stats = ['<div class="gal-stat"><span class="gal-stat__value">' + total + '</span>' +
       '<span class="gal-stat__label">' + plural(total, 'połów', 'połowy', 'połowów') + '</span></div>'];
     SPECIES.forEach(function (sp) {
       if (sp !== 'Karp' && SPECIES.indexOf('Karp') >= 0 && matchesSpecies(sp, 'Karp')) return;
@@ -584,15 +561,6 @@
     // Blok od początku zajmuje miejsce liczb (.is-pending w galeria.html), więc
     // pokazanie ich nie przesuwa nagłówka hero.
     el.classList.remove('is-pending');
-    var num = el.querySelector('[data-count]');
-    if (num) countUp(num, total);
-  }
-  function countUp(el, target) {
-    if (reduce) { el.textContent = String(target); return; }
-    // EDYCJA: czas odliczania liczby połowów w hero (ms); tempo zwalnia pod koniec (krzywa sześcienna).
-    var dur = 1200, start = null;
-    function stepFn(ts) { if (!start) start = ts; var p = Math.min((ts - start) / dur, 1); el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(stepFn); }
-    requestAnimationFrame(stepFn);
   }
   function initFooter() {
     var D = content();
@@ -621,7 +589,6 @@
     $('#galSort').value = state.sort;
     picker($('#galSort'));
     apply(false);
-    initReveal();
     initTilt();
     initSticky();
     initLightbox();

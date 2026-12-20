@@ -1,4 +1,4 @@
-// === Łowisko Spalona, strona główna: render treści i animacje ===
+// === Łowisko Spalona, strona główna: render treści i interakcje ===
 (function () {
   'use strict';
   var picker = window.SPAL_picker || function (select) { return select; };
@@ -51,13 +51,9 @@
     return u;
   }
   function $(s, r) { return (r || document).querySelector(s); }
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Bieżąca treść: getContent() ze store.js (content.json / pamięć przeglądarki), awaryjnie SITE z data.js.
   function content() { return (typeof getContent === 'function') ? getContent() : (typeof SITE !== 'undefined' ? SITE : {}); }
-  // EDYCJA: krok opóźnienia wjazdu kolejnych kart (80 ms); statyczne karty #cards i #offers
-  // w index.html mają te opóźnienia wpisane na stałe — zmieniaj razem.
-  function delay(i) { return ' style="transition-delay:' + (i * 80) + 'ms"'; }
   // najcięższy karp w galerii, liczony na żywo (parasol: Karp + Karp pełnołuski) —
   // wartość zapasowa kafelka „Rekord karpia" przy pustym polu (renderLanding)
   function karpRecord(D) {
@@ -90,7 +86,7 @@
   }
 
   // Na głównej mapy, statuetki, połowy i zdjęcia stanowisk używają tej samej nakładki.
-  var viewer, shots = [], scheduleSpots = function () {};
+  var viewer, shots = [];
   function openShots(list, pos, trigger) {
     if (!viewer || !list.length) return;
     shots = list;
@@ -136,9 +132,7 @@
         $('#lbPrev').hidden = $('#lbNext').hidden = total < 2;
         stage.replaceChildren(media, info);
       },
-      bg: ['.skip-link', '#site'],
-      onOpen: function () { scheduleSpots(); },
-      onClose: function () { scheduleSpots(); }
+      bg: ['.skip-link', '#site']
     });
     var links = Array.from($('.podium').querySelectorAll('a'));
     var trophies = links.map(function (a) {
@@ -355,12 +349,12 @@
     return html + '</div>';
   }
 
-  function newsCardHTML(n, i) {
+  function newsCardHTML(n) {
     var iso = isoDate(n.date), pl = plDate(n.date), yt = ytId(n.video);
     // Niepoprawna data = brak <time>; sama karta zostaje, bo treść jest ważniejsza.
     var meta = (n.tag ? '<span class="newscard__tag">' + esc(n.tag) + '</span>' : '') +
       (iso ? '<time class="newscard__date" datetime="' + esc(iso) + '">' + esc(pl) + '</time>' : '');
-    return '<article class="newscard reveal"' + delay(i) + '>' +
+    return '<article class="newscard">' +
       newsMediaHTML(n) +
       '<div class="newscard__body">' +
       (meta ? '<p class="newscard__meta">' + meta + '</p>' : '') +
@@ -412,7 +406,6 @@
       var first = wrap.children[0], second = wrap.children[1];
       wrap.classList.toggle('news--lead', !!(first && first.querySelector('.newscard__media') &&
         first.querySelector('.newscard__body:not(:empty)') && !(second && second.querySelector('.newscard__media'))));
-      revealScan(wrap);
     }
     show('all');
     if (!filters) return;
@@ -445,8 +438,6 @@
   // jeszcze ten klucz, więc jego kafelki idą na koniec, jak dawniej.
   // Kolejność bierzemy wprost z danych — to gospodarz decyduje w panelu, co jest
   // najważniejsze; żadnego sortowania po naszej stronie.
-  // Opóźnienie wjazdu modulo 5 (0–320 ms): tyle kafelków mieści rząd na komputerze,
-  // więc każdy rząd wjeżdża tą samą falą, a dziesiąty kafelek nie czeka 720 ms.
   function iconName(n) {
     // hasOwnProperty, a nie "P[n]": P dziedziczy po Object.prototype, więc nazwa
     // 'constructor' czy 'toString' przechodziła test i renderowała pusty <svg>.
@@ -455,10 +446,10 @@
   // Zdjęcie, tytuł i opis pod warunkiem: kafelek, któremu gospodarz wyczyścił w panelu
   // opis, nie może zostawić pustego <p> (a bez tytułu — pustego nagłówka <h3>, który
   // czytnik ekranu ogłasza jako „nagłówek, pusty"). Bez zdjęcia — sama ikona.
-  function cardHTML(a, i) {
+  function cardHTML(a) {
     var img = a.img ? safeUrl(a.img) : '';
     if (img === '#') img = '';
-    return '<article class="card reveal"' + delay(i % 5) + '>' +
+    return '<article class="card">' +
       (img ? '<div class="card__media"><img class="card__img" src="' + esc(img) + '" alt="" loading="lazy" /></div>' : '') +
       '<span class="card__ic">' + icon(iconName(a.icon)) + '</span>' +
       (a.title ? '<h3 class="card__title">' + esc(a.title) + '</h3>' : '') +
@@ -482,7 +473,6 @@
       .filter(function (a) { return a && (a.title || a.desc || a.img); });
     if (!tiles.length) return;
     wrap.innerHTML = tiles.map(cardHTML).join('');
-    revealScan(wrap);
   }
 
   // Jeden nasłuch na kontenerze, nie po jednym na karcie: karty są przerysowywane
@@ -594,8 +584,7 @@
       var txt = String(s.label || ''), unit = s.suffix === 'kg' ? ' kg' : s.suffix;
       var kind = /powierzch|hektar/i.test(txt) ? 0 : isStationStat(s) ? 1 :
         /głęb/i.test(txt) ? 2 : /ryb|karp|amur/i.test(txt) ? 3 : i % 4;
-      return '<div class="stat">' + statIcons[kind].outerHTML + '<div><div class="stat__num" data-target="' + esc(val) +
-        '" data-suffix="' + esc(unit) + '">' + esc(val) + esc(unit) + '</div>' +
+      return '<div class="stat">' + statIcons[kind].outerHTML + '<div><div class="stat__num">' + esc(statText(val)) + esc(unit) + '</div>' +
         '<div class="stat__label">' + esc(txt) + '</div></div></div>';
     }).join('');
 
@@ -663,56 +652,10 @@
     var fb = $('#fbBtn'); if (fb) { fb.setAttribute('href', safeUrl(fbUrl)); fb.innerHTML = icon('fb') + ' Facebook'; }
   }
 
-  // Liczba statystyki po polsku (przecinek dziesiętny); setStatsFinal wpisuje od razu wartości
-  // końcowe — wariant bez animacji licznika przy ograniczonym ruchu.
+  // Wartość kafelka „Liczby" po polsku (przecinek dziesiętny, najwyżej jedno miejsce po przecinku).
+  // UWAGA: lustro w admin.js (statAuto, fmtStatNum) — podpowiedź panelu musi pokazywać to samo.
   function fmtStatNum(v, dec) { return dec ? v.toFixed(1).replace('.', ',') : String(Math.round(v)); }
-  function setStatsFinal() { document.querySelectorAll('.stat__num').forEach(function (el) { var t = parseFloat(el.getAttribute('data-target')) || 0; el.textContent = fmtStatNum(t, (t % 1 !== 0) ? 1 : 0) + (el.getAttribute('data-suffix') || ''); }); }
-
-  // ---------- animacje ----------
-  var revealObs = null;
-  function initReveal() {
-    if (reduce || !('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
-    if (!revealObs) revealObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        el.classList.add('in');
-        revealObs.unobserve(el);
-        // Po animacji zdejmujemy inline transition-delay i nadajemy is-settled — CSS
-        // (.card/.offer.reveal.is-settled, .newscard) oddaje wtedy kartom
-        // szybkie przejście transformu; inaczej podniesienie przy najechaniu
-        // dziedziczy 800 ms z .reveal.
-        // Czekamy 900 ms PLUS opóźnienie kafelka (do 320 ms w „Dlaczego my"):
-        // is-settled wcześniej ucinałby wjazd w połowie i karta doskakiwała.
-        // UWAGA: 900 ms musi przekraczać przejście .reveal w styles.css (0,8 s) — zmieniaj razem.
-        var wait = 900 + (parseInt(el.style.transitionDelay, 10) || 0);
-        setTimeout(function () { el.style.transitionDelay = ''; el.classList.add('is-settled'); }, wait);
-      });
-      // EDYCJA: rootMargin (linia niżej) — element wjeżdża, gdy minie dolne 8% wysokości okna.
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal:not(.in)').forEach(function (el) { revealObs.observe(el); });
-  }
-
-  // Karty aktualności i „Dlaczego my" powstają w renderLanding(). Dziś render idzie
-  // zawsze PRZED initReveal() (patrz showSite), więc obserwator i tak je obejmie,
-  // ale gdyby kolejność się zmieniła, świeżo wstrzykniętej karty nikt by nie
-  // obserwował — a .reveal startuje z opacity 0 i zostałaby niewidoczna aż do
-  // przeładowania strony. To zabezpieczenie, żeby kolejność nie miała znaczenia.
-  function revealScan(root) {
-    var list = (root || document).querySelectorAll('.reveal:not(.in)');
-    if (reduce) { list.forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
-    if (!revealObs) return;   // initReveal() jeszcze nie ruszył — obejmie te karty przy starcie
-    list.forEach(function (el) { revealObs.observe(el); });
-  }
-
-  // Licznik statystyki: od 0 do data-target z wyhamowaniem pod koniec (ease-out, potęga 3).
-  function animateCount(el) {
-    // EDYCJA: dur — czas odliczania w ms.
-    var target = parseFloat(el.getAttribute('data-target')) || 0, suffix = el.getAttribute('data-suffix') || '', dur = 1400, start = null;
-    var dec = (target % 1 !== 0) ? 1 : 0;
-    function step(ts) { if (!start) start = ts; var p = Math.min((ts - start) / dur, 1); el.textContent = fmtStatNum(target * (1 - Math.pow(1 - p, 3)), dec) + suffix; if (p < 1) requestAnimationFrame(step); }
-    requestAnimationFrame(step);
-  }
+  function statText(v) { var t = parseFloat(String(v == null ? '' : v)) || 0; return fmtStatNum(t, (t % 1 !== 0) ? 1 : 0); }
 
   // ---------- nawigacja: tło po przewinięciu i menu mobilne ----------
   // UWAGA: initNav() ma odpowiedniki w gallery.js, stanowiska.js i regulamin.js — zmieniaj we wszystkich.
@@ -796,12 +739,14 @@
     var layer = $('.layer'), layers = Array.from(section.querySelectorAll('.types button'));
     var choice = $('#stationChoice'), shore = $('#shore'), photo = $('.photo');
     var requirement = $('#spotRequirement'), caption = $('#spotCaption');
-    var toggle = $('#rotateSpots');
+    var arrows = $('.arrows', explorer);
     var requested = new URLSearchParams(location.search).get('stanowisko');
     var current = list.findIndex(function (s) { return s.code === requested; });
+    var auto = $('#spotAuto'), status = $('#spotStatus');
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var playing = current < 0 && !motion.matches && list.length > 1;
-    var timer, visible = !('IntersectionObserver' in window);
+    var visible = !('IntersectionObserver' in window), timer;
+    var preload = new Image();
     var mode = 0;
     var hint = $('#spotHint');
     var defaultHint = hint.textContent;
@@ -814,40 +759,88 @@
     }
     explorer.hidden = hint.hidden = $('.types').hidden = false;
     $('#homeMaps').hidden = true;
-    toggle.hidden = $('.arrows').hidden = list.length < 2;
+    arrows.hidden = list.length < 2;
 
-    function display(i, animate) {
+    function photoControlsPlayback() {
+      return narrow.matches && list.length > 1;
+    }
+    function updatePhotoControl() {
+      var s = list[current], toggles = photoControlsPlayback();
+      auto.hidden = narrow.matches || list.length < 2;
+      photo.disabled = !toggles && !s.photos.length && !SPAL_plan.has(s.code);
+      var action = (playing ? 'Zatrzymaj' : 'Wznów') + ' automatyczne przewijanie stanowisk';
+      auto.setAttribute('aria-label', action);
+      if (toggles) {
+        photo.removeAttribute('aria-haspopup');
+        photo.setAttribute('aria-label', action + ', ' + s.label);
+      } else {
+        photo.setAttribute('aria-haspopup', 'dialog');
+        photo.setAttribute('aria-label', (s.photos.length ? 'Powiększ zdjęcie, ' : photo.disabled ? 'Brak zdjęcia, ' : 'Pokaż na mapie, ') + s.label);
+      }
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!playing || !visible || document.hidden || mode) return;
+      var next = list[(current + 1) % list.length];
+      var url = next.thumb || next.photos[0];
+      if (url && preload.getAttribute('src') !== url) preload.src = url;
+      timer = setTimeout(function () {
+        if (!viewer.isOpen() && (!url || preload.complete)) display(current + 1, 1);
+        schedule();
+      }, 3000);
+    }
+    function setPlaying(on) {
+      playing = on;
+      auto.textContent = on ? 'Zatrzymaj' : 'Wznów';
+      updatePhotoControl();
+      status.setAttribute('aria-live', on ? 'off' : 'polite');
+      schedule();
+    }
+    function choose(i, direction) {
+      if (playing) setPlaying(false);
+      display(i, direction);
+    }
+    function display(i, direction) {
       current = (i + list.length) % list.length;
       var s = list[current], url = s.thumb || s.photos[0];
       choice.selectedIndex = current;
       picker(choice);
       caption.textContent = s.label;
+      status.textContent = s.label + ', ' + (current + 1) + ' z ' + list.length;
       requirement.textContent = s.requirement || '';
       requirement.hidden = !s.requirement;
       if (s.requirement) $('#forSpot').setAttribute('aria-describedby', requirement.id);
       else $('#forSpot').removeAttribute('aria-describedby');
-      var old = $('.outgoing', photo);
-      if (old) old.remove();
-      if (animate && !motion.matches && shore.animate && url && !shore.hidden && shore.naturalWidth) {
-        old = shore.cloneNode();
-        old.removeAttribute('id');
-        old.className = 'outgoing';
-        old.alt = '';
-        photo.append(old);
-        old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out' })
-          .onfinish = function () { old.remove(); };
-      }
       var preview = !url && SPAL_plan.preview(s.code);
       var noPhoto = $('#noPhoto');
+      // Obie fotografie przesuwają się razem. Strzałki i opis pozostają na miejscu.
+      var previous = $('.outgoing', photo);
+      if (previous) previous.remove();
+      if (shore.getAnimations) shore.getAnimations().forEach(function (a) { a.cancel(); });
+      var slide = direction && !motion.matches && shore.animate && url && !shore.hidden && shore.naturalWidth;
+      if (slide) {
+        previous = shore.cloneNode();
+        previous.removeAttribute('id');
+        previous.className = 'outgoing';
+        previous.alt = '';
+        photo.append(previous);
+      }
       shore.hidden = !url;
-      photo.disabled = !url && !preview;
       noPhoto.hidden = !!url;
       noPhoto.innerHTML = preview || 'Brak zdjęcia stanowiska';
       if (url) {
         if (shore.getAttribute('src') !== url) shore.src = url;
       } else shore.removeAttribute('src');
+      if (slide) {
+        var timing = { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)' };
+        var center = { transform: 'translateX(0)' };
+        shore.animate([{ transform: 'translateX(' + direction * 100 + '%)' }, center], timing);
+        previous.animate([center, { transform: 'translateX(' + direction * -100 + '%)' }], timing)
+          .onfinish = function () { previous.remove(); };
+      }
       shore.alt = s.label;
-      photo.setAttribute('aria-label', (url ? 'Powiększ zdjęcie, ' : preview ? 'Pokaż na mapie, ' : 'Brak zdjęcia, ') + s.label);
+      updatePhotoControl();
       $('#zone').textContent = s.zone;
       $('#zone').parentElement.hidden = !s.zone;
       $('#people').textContent = s.pax === 1 ? '1 osoba' : '2 osoby';
@@ -856,23 +849,9 @@
       marked = markSpot(current);
       updateHint();
     }
-    function schedule() {
-      clearTimeout(timer);
-      if (!playing || !visible || document.hidden || mode || viewer.isOpen()) return;
-      timer = setTimeout(function () { display(current + 1, true); schedule(); }, 3000);
-    }
-    scheduleSpots = schedule;
-    function play(on) {
-      playing = on;
-      toggle.title = on ? 'Zatrzymaj pokaz stanowisk' : 'Wznów pokaz stanowisk';
-      toggle.setAttribute('aria-label', toggle.title);
-      toggle.classList.toggle('paused', !on);
-      $('.info', explorer).setAttribute('aria-live', on ? 'off' : 'polite');
-      schedule();
-    }
-    function choose(i) { play(false); display(i); }
     function mapMode(i) {
       mode = i;
+      schedule();
       layers.forEach(function (el, k) { el.setAttribute('aria-pressed', String(k === i)); });
       layer.hidden = !i;
       $('.lake').inert = !!i;
@@ -880,8 +859,7 @@
         $('img', layer).src = maps[i].src;
         $('img', layer).alt = maps[i].alt;
       }
-      display(current);
-      schedule();
+      updateHint();
     }
     list.forEach(function (s, i) {
       var option = new Option(s.label, i);
@@ -890,8 +868,6 @@
     });
     var lake = $('.lake');
     var markSpot = SPAL_plan.mount(lake, list, current, choose, { zoom: false });
-    // Po wejściu klawiaturą na plan zatrzymaj zmianę aktywnego numeru.
-    lake.addEventListener('focusin', function () { if (playing) play(false); });
     maps[0].plan = function (media) {
       SPAL_plan.mount(media, list, current, function (i) {
         viewer.close();
@@ -920,34 +896,71 @@
       picker(choice);
       selector.hidden = narrow.matches;
       caption.hidden = !narrow.matches;
+      updatePhotoControl();
       updateHint();
     }
     updateChoice();
     narrow.addEventListener('change', updateChoice);
-    choiceButton.onfocus = choiceButton.onpointerdown = function () { play(false); };
     choice.onchange = function () { choose(choice.selectedIndex); };
-    toggle.onclick = function () { play(!playing); };
-    explorer.querySelectorAll('.arrows button').forEach(function (el, i) {
-      el.onclick = function () { choose(current + (i ? 1 : -1)); };
-    });
+    if (list.length > 1) {
+      setPlaying(playing);
+      auto.onclick = function () { setPlaying(!playing); };
+      function stopOnInteraction(e) {
+        if (photoControlsPlayback() && photo.contains(e.target)) return;
+        if (playing && e.target !== auto) setPlaying(false);
+      }
+      explorer.addEventListener('focusin', stopOnInteraction);
+      // Przewijanie strony palcem nie oznacza wyboru stanowiska.
+      explorer.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' || e.target.closest('#forSpot')) stopOnInteraction(e);
+      });
+      document.addEventListener('visibilitychange', schedule);
+      motion.addEventListener('change', function () { if (motion.matches) setPlaying(false); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[entries.length - 1].intersectionRatio >= 0.25;
+          schedule();
+        }, { threshold: 0.25 }).observe(photo);
+      }
+      function step(direction) { choose(current + direction, direction); }
+      arrows.querySelectorAll('button').forEach(function (el, i) {
+        el.onclick = function () { step(i ? 1 : -1); };
+      });
+      $('.shoreView', explorer).addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        e.preventDefault();
+        step(e.key === 'ArrowRight' ? 1 : -1);
+      });
+      // Poziome przesunięcie zmienia stanowisko i nie może wywołać stuknięcia.
+      var start;
+      photo.addEventListener('touchstart', function (e) {
+        start = e.touches.length === 1 ? e.touches[0] : null;
+      }, { passive: true });
+      photo.addEventListener('touchcancel', function () { start = null; });
+      photo.addEventListener('touchend', function (e) {
+        if (!start) return;
+        var dx = e.changedTouches[0].clientX - start.clientX;
+        var dy = e.changedTouches[0].clientY - start.clientY;
+        start = null;
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        if (e.cancelable) e.preventDefault();
+        step(dx < 0 ? 1 : -1);
+      }, { passive: false });
+    }
     layers.forEach(function (el, i) { el.onclick = function () { mapMode(i); }; });
     layer.onclick = function () { openShots(maps, mode, layer); };
-    // Nie zmieniaj docelowego stanowiska w trakcie klikania lub przechodzenia klawiaturą.
-    $('#forSpot').onfocus = $('#forSpot').onpointerdown = function () { play(false); };
     photo.onclick = function () {
-      play(false);
+      if (photoControlsPlayback()) {
+        setPlaying(!playing);
+        return;
+      }
+      if (playing) setPlaying(false);
       var s = list[current];
       if (!s.photos.length) { openShots(maps, 0, photo); return; }
       openShots(s.photos.map(function (url) {
         return { src: url, title: s.label, sub: s.zone, requirement: s.requirement, url: s.url };
       }), 0, photo);
     };
-    play(playing);
-    document.addEventListener('visibilitychange', schedule);
-    motion.addEventListener('change', function () { if (motion.matches) play(false); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; schedule(); }).observe(explorer);
-    }
   }
 
   // ---------- poprawka kotwicy po renderze ----------
@@ -1099,31 +1112,16 @@
   // „© ” wyglądało na błąd); tutaj go tylko aktualizujemy.
   var yearEl = $('#year'); if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Po renderze: animacje wjazdu i licznik statystyk muszą objąć karty, które
-  // renderLanding() właśnie wstawił (licznik startuje od „0" w nowym markupie).
-  function initAfterRender() {
-    initReveal();
-    var statsSec = $('#liczby');
-    if (statsSec) {
-      if (reduce || !('IntersectionObserver' in window)) setStatsFinal();
-      // EDYCJA: threshold 0.4 — licznik rusza, gdy widać 40% sekcji #liczby.
-      else { var so = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { statsSec.querySelectorAll('.stat__num').forEach(animateCount); so.disconnect(); } }); }, { threshold: 0.4 }); so.observe(statsSec); }
-    }
-  }
-
   function showSite() {
     // Jedno zepsute pole treści (np. features oferty zapisane jako tekst, a nie
-    // lista) nie może zostawić strony niewidocznej: bez try/catch wyjątek przerywał
-    // start i 31 z 34 elementów .reveal zostawało z opacity 0. Sekcja, której render
-    // się wywrócił, zostaje ze statycznym markupem z index.html.
+    // lista) nie może przerwać startu: sekcja, której render się wywrócił,
+    // zostaje ze statycznym markupem z index.html.
     try { renderLanding(content()); } catch (e) { if (window.console) console.error(e); }
-    initAfterRender();
     fixHashScroll();
   }
 
   // Bez nasłuchiwania hashchange: witryna nie ma tras opartych na #, a każde
-  // kliknięcie w kotwicę (#oferta, #kontakt) przebudowywało pół strony głównej,
-  // resetując animacje i licznik statystyk.
+  // kliknięcie w kotwicę (#oferta, #kontakt) przebudowywało pół strony głównej.
   // loadContent(4000): po 4 s bez odpowiedzi api.php strona bierze treść awaryjną
   // (pamięć przeglądarki / data.js) — sekcje nie mogą czekać na serwer bez końca.
   // Galeria czeka najwyżej 6 s (gallery.js), stanowiska najwyżej 1,5 s (WAIT_MS w stanowiska.js),

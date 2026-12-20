@@ -131,7 +131,7 @@
     grid.hidden = !items.length;
     cards = items.map(function (it, i) {
       var fig = document.createElement('figure');
-      fig.className = 'gcard scard tilt reveal';
+      fig.className = 'gcard scard tilt';
       fig.setAttribute('data-i', String(i));
       fig.innerHTML = cardHTML(it);
       grid.appendChild(fig);
@@ -204,29 +204,6 @@
       var rx = (0.5 - (e.clientY - r.top) / r.height) * 5, ry = ((e.clientX - r.left) / r.width - 0.5) * 5;
       card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
     }, { passive: true });
-  }
-
-  // ---------- reveal ----------
-  function initReveal() {
-    var els = document.querySelectorAll('.reveal:not(.in)');
-    if (reduce || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); el.classList.add('is-settled'); }); return; }
-    var i = 0;
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        el.classList.add('in');
-        obs.unobserve(el);
-        // Jak w app.js: po animacji (800 ms + opóźnienie kaskady) zdejmujemy inline
-        // transition-delay i nadajemy is-settled, żeby CSS oddał kartom szybkie
-        // przejście transformu — inaczej tilt 3D goni kursor z 800 ms bezwładności.
-        // UWAGA: 900 ms musi przekraczać przejście .reveal w styles.css (0,8 s) — zmieniaj razem.
-        setTimeout(function () { el.style.transitionDelay = ''; el.classList.add('is-settled'); }, 900 + (parseInt(el.style.transitionDelay, 10) || 0));
-      });
-    }, { rootMargin: '0px 0px -6% 0px' });
-    // EDYCJA: kaskada wjazdu — 60 ms na kolejny element .reveal, najwyżej 540 ms;
-    // moment wjazdu ustala rootMargin obserwatora wyżej.
-    els.forEach(function (el) { el.style.transitionDelay = (Math.min(i++, 9) * 60) + 'ms'; obs.observe(el); });
   }
 
   // ---------- lightbox: stanowiska (wiele ujęć) oraz mapy ----------
@@ -336,7 +313,7 @@
   function buildMaps() {
     var wrap = $('#mapGrid'); if (!wrap) return;
     wrap.innerHTML = MAPS.map(function (m, i) {
-      return '<figure class="mapcard reveal" data-map="' + i + '" tabindex="0" role="button" ' +
+      return '<figure class="mapcard" data-map="' + i + '" tabindex="0" role="button" ' +
         'aria-label="' + esc('Powiększ: ' + m.title) + '">' +
         '<div class="mapcard__frame"><img class="mapcard__img" src="' + esc(m.src) + '" width="' + m.w + '" height="' + m.h + '" alt="' + esc(m.title + ' | Łowisko Spalona') + '" loading="lazy" decoding="async" /></div>' +
         '<figcaption class="mapcard__cap"><b>' + esc(m.title) + '</b><span>' + esc(m.sub) + '</span></figcaption>' +
@@ -541,7 +518,6 @@
     buildZoneBar();
     buildCards();
     buildMaps();
-    initReveal();
     initTilt();
     initLightbox();
     initFooter();
@@ -558,8 +534,8 @@
   // NIGDY drugi render(): bind(), buildMaps() i initLightbox() podpinają słuchacze,
   // więc po drugim wywołaniu jedno kliknięcie otwierałoby nakładkę dwa razy.
   // Ta sama lista (kody, strefy, pax, linki) — podmieniamy tylko WNĘTRZE kart, których
-  // zdjęcia się zmieniły: sam <figure> zostaje, a z nim stan animacji wjazdu (.in),
-  // filtr strefy (hidden) i delegowane słuchacze siatki. Inna lista — rebuild().
+  // zdjęcia się zmieniły: sam <figure> zostaje, a z nim filtr strefy (hidden)
+  // i delegowane słuchacze siatki. Inna lista — rebuild().
   function photoKey(it) { return it.photos.join('|'); }
   function sig(list) { return JSON.stringify(list.map(function (it) { return [it.code, it.zone, it.pax, it.url]; })); }
   var pendingNext = null;   // lista, która czeka na zamknięcie nakładki
@@ -591,8 +567,8 @@
     syncJsonLd();
   }
   // Pasek stref i karty od nowa. Słuchacze siatki są delegowane (bind()), więc zostają.
-  // Nowe karty stają od razu, bez animacji wjazdu, a fokus z siatki wraca na ten sam element
-  // karty o tym samym oznaczeniu (albo na aktywny przycisk strefy, gdy takiej karty już nie ma).
+  // Fokus z siatki wraca na ten sam element karty o tym samym oznaczeniu
+  // (albo na aktywny przycisk strefy, gdy takiej karty już nie ma).
   function rebuild(old) {
     var a = document.activeElement, grid = $('#stGrid'), bar = picker($('#stZones'));
     var code = null, sel = '', inBar = false;
@@ -603,7 +579,6 @@
     if (state.zone && zonesOf(items).indexOf(state.zone) < 0) state.zone = '';
     buildZoneBar();
     buildCards();
-    cards.forEach(function (c) { c.classList.add('in', 'is-settled'); });
     var target = null;
     if (code !== null) items.forEach(function (it, i) { if (!target && it.code === code && !cards[i].hidden) target = cards[i].querySelector(sel); });
     if (!target && (code !== null || inBar) && bar) target = bar;
