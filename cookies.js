@@ -1,141 +1,176 @@
-// Wspólny wybór dla mapy dojazdu. Odtwarzanie filmów pozostaje osobne.
-(function () {
+// Zgody na mapę Google oraz filmy z YouTube i Facebooka. Decyzja jest zapamiętana i wspólna dla całej strony.
+(() => {
   'use strict';
-  // Zmiana celu lub zakresu zgody wymaga nowej wersji komunikatu.
-  var version = '2026-12-20.2';
-  var key = 'spalona.mapConsent.v2';
-  var lifetime = 180 * 24 * 60 * 60 * 1000;
-  var expiryTimer;
-  try { localStorage.removeItem('spalona.mapConsent.v1'); } catch (e) {}
-  var current = read();
-  var dialog = document.createElement('dialog');
-  dialog.className = 'cookie-dialog';
-  dialog.setAttribute('aria-labelledby', 'cookieTitle');
-  dialog.setAttribute('aria-describedby', 'cookieInfo cookieStatus');
-  dialog.innerHTML =
-    '<h2 id="cookieTitle" tabindex="-1" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 9c0 5-7 11-7 11S5 14 5 9a7 7 0 1 1 14 0ZM4 21q-3-1 0-3m16 0q3 2 0 3M4 21q8 2 16 0"/><circle cx="12" cy="9" r="2.5"/></svg>Mapa i pliki cookie</h2>' +
-    '<p id="cookieInfo">Czy włączyć mapę dojazdu na stronie głównej? Google otrzyma Twój adres IP i dane przeglądarki. Może odczytać i zapisać pliki cookie, m.in. dla ustawień mapy i bezpieczeństwa. Bez zgody nadal możesz skopiować adres.</p>' +
-    '<p id="cookieStatus"></p>' +
-    '<a href="polityka-prywatnosci.html#uslugi-zewnetrzne" target="_blank" rel="noopener noreferrer">Polityka prywatności i czas działania cookies</a>' +
-    '<div class="cookie-actions">' +
-      '<button type="button" class="btn btn--navy" id="cookieReject">Odrzucam</button>' +
-      '<button type="button" class="btn btn--navy" id="cookieAccept">Akceptuję</button>' +
-    '</div>' +
-    '<button type="button" class="cookie-close" aria-label="Zamknij bez zmian"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>';
-  document.body.appendChild(dialog);
+  // Zmiana celu albo zakresu zgody wymaga nowej wersji: goście zobaczą wtedy pytanie jeszcze raz.
+  const VERSION = '2026-12-24';
+  const KEY = 'spalona.consent';
+  const DAY = 24 * 60 * 60 * 1000;
+  const LIFETIME = 180 * DAY;   // tyle samo podają okna niżej i polityka prywatności
+  // pair: druga usługa tej samej firmy. Okno proponuje obie naraz, ale zawsze z wyborem tylko jednej.
+  const SERVICES = {
+    maps: { title: 'Mapa Google', firm: 'Google', use: 'pokazania mapy', only: 'Tylko mapa', both: 'Mapa i filmy', pair: 'youtube' },
+    youtube: { title: 'Filmy z YouTube', firm: 'Google', use: 'odtwarzania filmów', only: 'Tylko filmy', both: 'Filmy i mapa', pair: 'maps' },
+    facebook: { title: 'Filmy z Facebooka', firm: 'Meta', use: 'odtwarzania filmów' },
+  };
+  const NAMES = Object.keys(SERVICES);
+
+  let canStore = true;   // false = przeglądarka nie pozwala zapisać, decyzja działa tylko na otwartej stronie
+  let current = read();
+  write(current);
+
+  // Doba zapasu, bo zegar w telefonie bywa cofany.
+  function isValid(entry) {
+    return typeof entry?.allowed === 'boolean' && entry.at <= Date.now() + DAY &&
+      entry.expires === entry.at + LIFETIME && entry.expires > Date.now();
+  }
 
   function read() {
+    const record = { version: VERSION };
     try {
-      var saved = JSON.parse(localStorage.getItem(key));
-      if (saved && saved.version === version && saved.scope === 'google-maps' &&
-          typeof saved.allowed === 'boolean' && Number.isSafeInteger(saved.at) &&
-          saved.at <= Date.now() && saved.expires === saved.at + lifetime &&
-          saved.expires > Date.now()) return saved;
-      if (saved) localStorage.removeItem(key);
-    } catch (e) { /* Bez pamięci przeglądarki wybór działa na bieżącej stronie. */ }
-    return null;
-  }
-
-  function closeSettings() {
-    if (dialog.close) dialog.close();
-    else dialog.removeAttribute('open');
-  }
-
-  function watchExpiry() {
-    clearTimeout(expiryTimer);
-    if (!current) return;
-    // Długie terminy przekraczają limit pojedynczego setTimeout.
-    var left = current.expires - Date.now();
-    if (left > 0) expiryTimer = setTimeout(watchExpiry, Math.min(left, 2147483647));
-    else sync();
-  }
-
-  function update(value) {
-    current = value;
-    watchExpiry();
-    closeSettings();
-    window.dispatchEvent(new Event('spalona:map-consent'));
-  }
-
-  function choose(allowed) {
-    var at = Date.now();
-    var record = { version: version, scope: 'google-maps', allowed: allowed, at: at, expires: at + lifetime };
-    try {
-      localStorage.setItem(key, JSON.stringify(record));
-    } catch (e) {
-      // Przy pełnej pamięci usuń poprzednią zgodę, jeśli zapis odmowy się nie udał.
-      try { localStorage.removeItem(key); } catch (ignored) {}
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved?.version !== VERSION) return record;
+      for (const name of NAMES) if (isValid(saved[name])) record[name] = saved[name];
+      if (saved.mapOff && record.maps?.allowed) record.mapOff = true;
+    } catch {
+      // Uszkodzony wpis albo brak dostępu do pamięci znaczy to samo: nie ma decyzji.
     }
+    return record;
+  }
+
+  function write(record) {
+    try {
+      if (NAMES.some(name => record[name])) localStorage.setItem(KEY, JSON.stringify(record));
+      else localStorage.removeItem(KEY);
+      canStore = true;
+    } catch {
+      canStore = false;
+      // Nieudany zapis odmowy nie może zostawić w pamięci dawnej zgody.
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+        // Pamięć jest całkiem zablokowana, więc nic w niej nie zostało.
+      }
+    }
+  }
+
+  function update(record) {
+    current = record;
+    dispatchEvent(new Event('spalona:consent'));
+  }
+
+  // Zmiana zaczyna od pamięci przeglądarki, bo druga karta mogła w tym czasie zapisać swoją część.
+  function change(edit) {
+    const record = canStore ? read() : structuredClone(current);
+    edit(record);
+    write(record);
     update(record);
   }
 
-  function openSettings() {
-    dialog.querySelector('#cookieStatus').textContent = current === null
-      ? 'Wybór zapamiętamy na 180 dni. Możesz go zmienić w stopce strony.'
-      : (current.allowed ? 'Zgoda na mapę' : 'Odmowa') + ' z dnia ' +
-        new Date(current.at).toLocaleString('pl-PL') + ' (wersja ' + version + '). ' +
-        'Nowy wybór zastąpi poprzedni na 180 dni.';
-    if (dialog.showModal) dialog.showModal();
-    else dialog.setAttribute('open', '');
+  function decide(choices) {
+    change(record => {
+      const at = Date.now();
+      for (const [name, allowed] of Object.entries(choices)) record[name] = { allowed, at, expires: at + LIFETIME };
+      if (!record.maps?.allowed) delete record.mapOff;
+    });
   }
 
   function sync() {
-    var value = read();
-    if (JSON.stringify(value) !== JSON.stringify(current)) update(value);
+    if (!canStore) return;
+    const record = read();
+    if (JSON.stringify(record) !== JSON.stringify(current)) update(record);
   }
 
-  window.SPAL_mapConsent = {
-    value: function () { return current && current.expires > Date.now() ? current.allowed : null; },
-    choose: choose,
-    open: openSettings
-  };
-  dialog.querySelector('#cookieAccept').addEventListener('click', function () { choose(true); });
-  dialog.querySelector('#cookieReject').addEventListener('click', function () { choose(false); });
-  dialog.querySelector('.cookie-close').addEventListener('click', closeSettings);
-  document.querySelectorAll('[data-cookie-settings]').forEach(function (button) {
+  // true = zgoda, false = odmowa, null = brak ważnej decyzji
+  const value = name => (isValid(current[name]) ? current[name].allowed : null);
+
+  // ---------- Okna ----------
+
+  // buttons: [napis, funkcja]. Zamknięcie krzyżykiem albo klawiszem Esc niczego nie zapisuje.
+  function showDialog(title, body, buttons) {
+    document.querySelector('.cookie-dialog')?.remove();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'cookie-dialog';
+    dialog.setAttribute('aria-labelledby', 'cookieTitle');
+    dialog.setAttribute('aria-describedby', 'cookieInfo');
+    dialog.innerHTML = `<h2 id="cookieTitle" tabindex="-1" autofocus>${title}</h2>${body}` +
+      '<a href="polityka-prywatnosci.html#uslugi-zewnetrzne" target="_blank" rel="noopener noreferrer">Polityka prywatności i czas działania cookies</a>' +
+      `<div class="cookie-actions">${buttons.map(([text]) => `<button type="button" class="btn btn--navy">${text}</button>`).join('')}</div>` +
+      `<button type="button" class="cookie-close" aria-label="Zamknij bez zmian">${Spalona.icon('close')}</button>`;
+    dialog.addEventListener('close', () => dialog.remove());
+    dialog.querySelector('.cookie-close').addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll('.cookie-actions button').forEach((button, i) => {
+      button.addEventListener('click', () => {
+        const ticked = Array.from(dialog.querySelectorAll('input:checked'), box => box.name);
+        dialog.close();
+        buttons[i][1](ticked);
+      });
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  const answer = (names, allowed) => decide(Object.fromEntries(names.map(name => [name, allowed])));
+  const purpose = use => `w celu ${use}, zabezpieczenia usługi oraz własnych statystyk i reklam.`;
+
+  // done rusza od razu przy ważnej zgodzie, a bez niej dopiero po jej udzieleniu.
+  function ask(name, done) {
+    sync();
+    if (value(name)) return done();
+    const service = SERVICES[name];
+    // Drugiej usługi nie proponujemy, gdy gość już się na nią zgodził.
+    const pair = service.pair && !value(service.pair) ? service.pair : null;
+    const asked = NAMES.filter(n => n === name || n === pair);
+    const accept = names => () => {
+      answer(names, true);
+      done();
+    };
+    const buttons = pair ? [[service.only, accept([name])], [service.both, accept(asked)]] : [['Akceptuję', accept(asked)]];
+    showDialog(pair ? 'Mapa Google i filmy z YouTube' : service.title,
+      `<p id="cookieInfo">${service.firm} otrzyma Twój adres IP i dane przeglądarki, które mogą trafić do USA. ` +
+        `Może zapisywać i odczytywać pliki cookie ${purpose(asked.map(n => SERVICES[n].use).join(' i '))}</p>` +
+      '<p class="cookie-note">Zgoda jest dobrowolna i działa 180 dni. Wycofasz ją w każdej chwili w „Ustawieniach cookies” w stopce. ' +
+        'Stronę prowadzi Gospodarstwo Rybackie „Strefa Ciszy”.</p>',
+      [['Odrzucam', () => answer(asked, false)], ...buttons]);
+  }
+
+  function statusText(name) {
+    const allowed = value(name);
+    if (allowed === null) return 'Nie wybrano.';
+    const day = time => new Date(time).toLocaleDateString('pl-PL');
+    const { at, expires } = current[name];
+    return allowed ? `Zgoda z ${day(at)}, ważna do ${day(expires)}.` : `Odmowa z ${day(at)}.`;
+  }
+
+  function openSettings() {
+    sync();
+    showDialog('Ustawienia cookies',
+      '<p id="cookieInfo">Zaznacz, co strona może wczytywać. Wybrana firma otrzyma Twój adres IP i dane przeglądarki, które mogą trafić do USA. ' +
+        'Zgoda jest dobrowolna, działa 180 dni i wycofasz ją tutaj w każdej chwili.</p>' +
+      Object.entries(SERVICES).map(([name, service]) =>
+        `<label class="cookie-choice"><input type="checkbox" name="${name}"${value(name) ? ' checked' : ''}>` +
+        `<span><b>${service.title}</b> ${service.firm} może używać plików cookie ${purpose(service.use)} <i>${statusText(name)}</i></span></label>`).join(''),
+      [
+        ['Odrzucam wszystko', () => answer(NAMES, false)],
+        ['Zapisz wybór', ticked => decide(Object.fromEntries(NAMES.map(name => [name, ticked.includes(name)])))],
+      ]);
+  }
+
+  document.querySelectorAll('[data-cookie-settings]').forEach(button => {
     button.hidden = false;
     button.addEventListener('click', openSettings);
   });
-  window.addEventListener('storage', function (e) {
-    if (e.key === key || e.key === null) sync();
-  });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
+  // Decyzja z innej karty działa tutaj od razu, a po powrocie do karty wygasa ta po terminie.
+  addEventListener('storage', e => { if (e.key === KEY || e.key === null) sync(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
-  watchExpiry();
-
-  // Zgoda jednorazowa dotyczy tylko wybranego odtwarzacza.
-  window.SPAL_requestVideo = function (provider, play) {
-    var video = document.createElement('dialog');
-    video.className = 'cookie-dialog';
-    video.setAttribute('aria-labelledby', 'videoTitle');
-    video.setAttribute('aria-describedby', 'videoInfo videoStatus');
-    video.innerHTML =
-      '<h2 id="videoTitle" tabindex="-1" autofocus></h2>' +
-      '<p id="videoInfo"></p>' +
-      '<p id="videoStatus">Zgoda dotyczy tylko tego filmu. Wycofasz ją przyciskiem „Wyłącz film” przy odtwarzaczu.</p>' +
-      '<a href="polityka-prywatnosci.html#filmy" target="_blank" rel="noopener noreferrer">Polityka prywatności i czas działania cookies</a>' +
-      '<div class="cookie-actions">' +
-        '<button type="button" class="btn btn--navy" id="videoReject">Odrzucam</button>' +
-        '<button type="button" class="btn btn--navy" id="videoAccept">Akceptuję i oglądam</button>' +
-      '</div>';
-    video.querySelector('h2').textContent = 'Włączyć film z ' + (provider === 'YouTube' ? 'YouTube?' : 'Facebooka?');
-    video.querySelector('#videoInfo').textContent = (provider === 'YouTube' ? 'Google' : 'Meta') +
-      ' otrzyma Twój adres IP i dane przeglądarki. Dostawca może używać plików cookie i pamięci urządzenia do obsługi filmu, pomiaru oglądalności i reklam.';
-    function dismiss() {
-      if (video.close) video.close();
-      video.remove();
-    }
-    video.addEventListener('close', function () { video.remove(); });
-    video.querySelector('#videoReject').addEventListener('click', dismiss);
-    video.querySelector('#videoAccept').addEventListener('click', function () {
-      dismiss();
-      play({ version: version, scope: provider, at: Date.now() });
-    });
-    document.body.appendChild(video);
-    if (video.showModal) video.showModal();
-    else video.setAttribute('open', '');
+  Spalona.consent = {
+    value,
+    ask,
+    // „Wyłącz mapę” chowa mapę, ale nie wycofuje zgody, więc ponowne włączenie nie pyta drugi raz.
+    mapOn: () => value('maps') === true && !current.mapOff,
+    setMap: on => change(record => {
+      if (on) delete record.mapOff;
+      else record.mapOff = true;
+    }),
   };
-
-  // Politykę można przeczytać bez podejmowania decyzji.
-  if (current === null && !document.getElementById('polityka')) openSettings();
 })();

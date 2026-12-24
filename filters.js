@@ -1,188 +1,162 @@
-// Wspólne listy na stronie głównej, w galerii i przy stanowiskach.
-// Select przechowuje dane i obsługuje change. Bez tego pliku działa natywnie.
-(function () {
+// Lista wyboru w wyglądzie strony. Dane trzyma zwykły <select>, a bez tego pliku działa on sam.
+// Opcja może mieć data-count (liczba po prawej) i data-note (dopisek pod nazwą).
+(() => {
   'use strict';
-  const controls = new WeakMap();
-  let active = null;
+  const MAX_HEIGHT = 344;
+  const pickers = new WeakMap();
+  let active = null;   // otwarta lista
 
-  function close() {
-    if (!active) return;
-    active.close();
-    active = null;
-  }
+  const closeActive = () => active?.close();
+  const closeOutside = e => { if (active && !active.root.contains(e.target)) closeActive(); };
+  document.addEventListener('pointerdown', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  addEventListener('resize', () => active?.place());
+  addEventListener('scroll', () => active?.place(), { passive: true });
 
-  function outside(e) {
-    if (active && !active.root.contains(e.target)) close();
+  function element(tag, className, text = '') {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
   }
-  document.addEventListener('pointerdown', outside);
-  document.addEventListener('focusin', outside);
-  window.addEventListener('resize', () => { if (active) active.place(); });
-  window.addEventListener('scroll', () => { if (active) active.place(); }, { passive: true });
 
   function create(select) {
-    const root = document.createElement('div');
-    root.className = 'picker';
-    root.dataset.for = select.id;
     const label = select.getAttribute('aria-label');
-    const trigger = document.createElement('button');
+    const root = element('div', 'picker');
+    const trigger = element('button', 'picker__toggle');
+    const value = element('span', 'picker__value');
+    const menu = element('div', 'picker__menu');
     trigger.type = 'button';
     trigger.id = select.id + 'Btn';
-    trigger.className = 'picker__toggle';
-    trigger.setAttribute('role', 'combobox');
-    trigger.setAttribute('aria-expanded', 'false');
-    trigger.setAttribute('aria-haspopup', 'listbox');
-    const value = document.createElement('span');
     trigger.append(value);
-    if (select.dataset.compact) {
-      const short = document.createElement('span');
-      short.className = 'picker__short';
-      short.textContent = select.dataset.compact;
-      trigger.append(short);
+    // Krótszy napis na telefon, np. „Sortuj”
+    if (select.dataset.compact) trigger.append(element('span', 'picker__short', select.dataset.compact));
+    for (const [name, text] of Object.entries({ role: 'combobox', 'aria-expanded': 'false', 'aria-haspopup': 'listbox', 'aria-controls': select.id + 'Menu' })) {
+      trigger.setAttribute(name, text);
     }
-    const menu = document.createElement('div');
-    menu.id = select.id + 'Panel';
-    menu.className = 'picker__menu';
+    menu.id = select.id + 'Menu';
     menu.setAttribute('role', 'listbox');
     menu.setAttribute('aria-label', label);
     menu.hidden = true;
-    trigger.setAttribute('aria-controls', menu.id);
     select.before(root);
     root.append(select, trigger, menu);
     select.hidden = true;
 
-    let current = -1, search = '', lastKey = 0;
-    let desiredHeight = 0;
+    let current = -1;
+    let typed = '';
+    let typedAt = 0;
+
     function sync() {
-      if (!menu.hidden) close();
-      const option = select.options[select.selectedIndex];
-      value.textContent = option ? option.label : label;
-      const note = option && option.dataset.note;
-      trigger.setAttribute('aria-label', label + ', ' + value.textContent + (note ? ', ' + note : ''));
-      if (select.dataset.compact) root.classList.toggle('has-choice', select.selectedIndex > 0);
-      if (note) value.dataset.note = note;
-      else delete value.dataset.note;
-      trigger.disabled = select.disabled || !select.length;
-      return trigger;
+      if (active === api) close();
+      const option = select.selectedOptions[0];
+      value.textContent = option?.label ?? label;
+      trigger.setAttribute('aria-label', [label, value.textContent, option?.dataset.note].filter(Boolean).join(', '));
+      trigger.disabled = !select.length;
+      root.classList.toggle('has-choice', select.selectedIndex > 0);
     }
-    function hide() {
+
+    function close() {
       menu.hidden = true;
+      active = null;
+      root.classList.remove('is-open', 'is-above');
       trigger.setAttribute('aria-expanded', 'false');
       trigger.removeAttribute('aria-activedescendant');
-      root.classList.remove('is-open', 'is-above');
-      search = '';
-      current = -1;
     }
-    // Zostaw miejsce na przyklejoną nawigację i na margines przy krawędzi okna.
+
+    // Lista otwiera się tam, gdzie jest więcej miejsca: między przyklejonym nagłówkiem a dołem okna.
     function place() {
-      const r = trigger.getBoundingClientRect();
-      const topBound = document.getElementById('nav').offsetHeight;
-      // Na telefonie menu wystające poza prawą krawędź chwilowo powiększa
-      // innerHeight. Najpierw zmieść listę w oknie, potem odmierz jej wysokość.
-      const viewport = document.documentElement;
-      const left = Math.max(10, Math.min(r.left, viewport.clientWidth - menu.offsetWidth - 10));
-      menu.style.left = (left - r.left) + 'px';
-      const bottom = viewport.clientHeight;
-      if (r.bottom < topBound || r.top > bottom) { close(); return; }
-      const above = r.top - topBound - 16;
-      const below = bottom - r.bottom - 16;
-      const up = below < desiredHeight && above > below;
+      const box = trigger.getBoundingClientRect();
+      const header = document.getElementById('nav').offsetHeight;
+      const { clientWidth, clientHeight } = document.documentElement;
+      if (box.bottom < header || box.top > clientHeight) return close();
+      const left = Math.max(10, Math.min(box.left, clientWidth - menu.offsetWidth - 10));
+      const above = box.top - header - 16;
+      const below = clientHeight - box.bottom - 16;
+      const up = below < Math.min(MAX_HEIGHT, menu.scrollHeight) && above > below;
       root.classList.toggle('is-above', up);
-      menu.style.maxHeight = Math.min(344, Math.max(70, up ? above : below)) + 'px';
+      menu.style.left = left - box.left + 'px';
+      menu.style.maxHeight = Math.min(MAX_HEIGHT, Math.max(70, up ? above : below)) + 'px';
     }
-    function highlight(i, reveal) {
-      const rows = menu.children;
-      if (!rows.length) return;
-      if (rows[current]) rows[current].classList.remove('is-current');
-      current = (i + rows.length) % rows.length;
-      const row = rows[current];
+
+    function highlight(index, reveal = true) {
+      menu.children[current]?.classList.remove('is-current');
+      current = (index + menu.children.length) % menu.children.length;
+      const row = menu.children[current];
       row.classList.add('is-current');
       trigger.setAttribute('aria-activedescendant', row.id);
-      if (reveal) {
-        const y = row.offsetTop, end = y + row.offsetHeight;
-        if (y < menu.scrollTop + 6) menu.scrollTop = y - 6;
-        else if (end > menu.scrollTop + menu.clientHeight - 6) menu.scrollTop = end - menu.clientHeight + 6;
-      }
+      if (reveal) row.scrollIntoView({ block: 'nearest' });
     }
+
     function open() {
-      close();
-      trigger.focus({ preventScroll: true });
-      const rows = Array.from(select.options, (option, i) => {
-        const row = document.createElement('div');
-        row.id = select.id + '-option-' + i;
-        row.className = 'picker__option';
+      closeActive();
+      menu.replaceChildren(...Array.from(select.options, (option, i) => {
+        const row = element('div', 'picker__option');
+        const text = element('span', 'picker__text', option.label);
+        row.id = `${select.id}-${i}`;
         row.setAttribute('role', 'option');
-        row.setAttribute('aria-selected', String(option.selected));
-        row.dataset.value = option.value;
-        const text = document.createElement('span');
-        text.textContent = option.label;
+        row.setAttribute('aria-selected', option.selected);
         row.append(text);
-        if (option.dataset.note) {
-          const note = document.createElement('small');
-          note.className = 'picker__note';
-          note.textContent = option.dataset.note;
-          text.append(note);
-        }
-        if (option.dataset.count != null) {
-          const count = document.createElement('small');
-          count.textContent = option.dataset.count;
-          row.append(count);
-        }
-        row.addEventListener('pointermove', e => {
-          if (e.pointerType === 'mouse' && i !== current) highlight(i, false);
-        });
+        if (option.dataset.note) text.append(element('small', 'picker__note', option.dataset.note));
+        if (option.dataset.count) row.append(element('small', 'picker__count', option.dataset.count));
+        row.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && i !== current) highlight(i, false); });
         row.addEventListener('click', () => choose(i));
         return row;
-      });
-      menu.replaceChildren(...rows);
+      }));
       menu.hidden = false;
+      menu.style.maxHeight = '';
       root.classList.add('is-open');
       trigger.setAttribute('aria-expanded', 'true');
-      active = { root, close: hide, place };
-      desiredHeight = Math.min(344, menu.scrollHeight + 2);
+      active = api;
       place();
-      menu.scrollTop = 0;
-      highlight(Math.max(0, select.selectedIndex), true);
+      highlight(Math.max(0, select.selectedIndex));
     }
-    function choose(i) {
-      const changed = i !== select.selectedIndex;
+
+    function choose(index) {
+      const changed = index !== select.selectedIndex;
       close();
       trigger.focus({ preventScroll: true });
-      if (changed) {
-        select.selectedIndex = i;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      if (!changed) return;
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    trigger.addEventListener('click', () => menu.hidden ? open() : close());
-    menu.addEventListener('mousedown', e => e.preventDefault());
+
+    // Pisanie na klawiaturze szuka opcji po początku nazwy, dla stanowisk po samym numerze.
+    function search(key) {
+      typed = (Date.now() - typedAt < 750 ? typed : '') + key.toLowerCase();
+      typedAt = Date.now();
+      const found = Array.from(select.options).findIndex(option => option.label.toLowerCase().replace(/^stanowisko /, '').startsWith(typed));
+      if (found >= 0) highlight(found);
+    }
+
+    trigger.addEventListener('click', () => (menu.hidden ? open() : close()));
+    menu.addEventListener('mousedown', e => e.preventDefault());   // fokus zostaje na przycisku
     trigger.addEventListener('keydown', e => {
-      const k = e.key;
-      if (k === 'Tab') { if (!menu.hidden) close(); return; }
-      if (k === 'Escape' && !menu.hidden) { e.preventDefault(); close(); return; }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (['Enter', ' ', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(k)) {
+      if (e.key === 'Tab' || e.key === 'Escape') {
+        if (menu.hidden) return;
+        if (e.key === 'Escape') e.preventDefault();
+        close();
+      } else if (['Enter', ' ', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
         e.preventDefault();
-        if (menu.hidden) { open(); return; }
-        if (k === 'Enter' || k === ' ') choose(current);
-        else if (k === 'Home') highlight(0, true);
-        else if (k === 'End') highlight(select.length - 1, true);
-        else highlight(current + (k === 'ArrowDown' ? 1 : -1), true);
-      } else if (k.length === 1) {
+        if (menu.hidden) return open();
+        if (e.key === 'Enter' || e.key === ' ') choose(current);
+        else highlight({ Home: 0, End: select.length - 1, ArrowDown: current + 1, ArrowUp: current - 1 }[e.key]);
+      } else if (e.key.length === 1) {
         if (menu.hidden) open();
-        const now = Date.now();
-        search = (now - lastKey < 750 ? search : '') + k.toLocaleLowerCase('pl');
-        lastKey = now;
-        const idx = Array.from(select.options).findIndex(o =>
-          o.label.toLocaleLowerCase('pl').replace(/^stanowisko /, '').startsWith(search));
-        if (idx >= 0) highlight(idx, true);
+        search(e.key);
       }
     });
     select.addEventListener('change', sync);
-    return sync;
+
+    const api = { root, trigger, sync, close, place };
+    return api;
   }
 
-  // Po zmianie opcji lub wartości przez skrypt odśwież podpis bez utraty fokusu.
-  window.SPAL_picker = function (select) {
-    if (!controls.has(select)) controls.set(select, create(select));
-    return controls.get(select)();
+  // Wołane po każdej zmianie opcji przez skrypt; zwraca przycisk listy.
+  Spalona.picker = select => {
+    if (!pickers.has(select)) pickers.set(select, create(select));
+    const { trigger, sync } = pickers.get(select);
+    sync();
+    return trigger;
   };
 })();
